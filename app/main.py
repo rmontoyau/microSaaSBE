@@ -1,7 +1,7 @@
 from flask import Flask,jsonify
 
 from api.routes import register_routes
-from core.settings import settings
+from config.settings import settings
 
 
 
