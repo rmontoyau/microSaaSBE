@@ -3,7 +3,7 @@ import logging
 from sqlalchemy import func, insert, or_, select
 from sqlalchemy.orm import Session, joinedload
 
-from models.db_models import User, tenant_users
+from ..models.db_models import User, tenant_users
 
 logger = logging.getLogger(__name__)
 

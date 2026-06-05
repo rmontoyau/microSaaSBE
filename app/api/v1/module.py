@@ -2,9 +2,9 @@ import logging
 
 from flask import Blueprint, jsonify, request
 
-from exceptions.base_exceptions import InvalidBodyException
-from schemas.module_schema import ModuleCreate, ModuleUpdate
-from services.module_service import ModuleService
+from ...exceptions.base_exceptions import InvalidBodyException
+from ...schemas.module_schema import ModuleCreate, ModuleUpdate
+from ...services.module_service import ModuleService
 
 logger = logging.getLogger(__name__)
 

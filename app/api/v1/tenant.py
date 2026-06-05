@@ -2,12 +2,11 @@ import logging
 
 from flask import Blueprint, jsonify, request
 
-from exceptions.base_exceptions import InvalidBodyException, HeaderNotFoundException
-from schemas.tenant_schema import TenantUpdate, TenantWithOwnerCreate
-from schemas.user_schema import UserUpdate
-from services.tenant_service import TenantService
-from services.user_service import UserService
-from schemas.user_schema import UserCreate
+from ...exceptions.base_exceptions import InvalidBodyException
+from ...schemas.tenant_schema import TenantUpdate, TenantWithOwnerCreate
+from ...schemas.user_schema import UserCreate, UserUpdate
+from ...services.tenant_service import TenantService
+from ...services.user_service import UserService
 
 logger = logging.getLogger(__name__)
 
@@ -17,11 +16,11 @@ user_service = UserService()
 
 
 def _get_tenant_id_from_header() -> int:
-    """Lee y valida el header tenant_id. Lanza HeaderNotFoundException si falta y InvalidBodyException si no es int."""
-    raw = request.headers.get("tenant-id")
+    """Lee y valida el header tenant_id. Lanza InvalidBodyException si falta o no es int."""
+    raw = request.headers.get("tenant_id")
 
     if raw is None or not str(raw).strip():
-        raise HeaderNotFoundException("Header tenant_id es requerido")
+        raise InvalidBodyException("Header tenant_id es requerido")
 
     try:
         return int(raw)

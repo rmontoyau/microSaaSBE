@@ -4,10 +4,10 @@ from math import ceil
 
 from sqlalchemy.orm import Session
 
-from exceptions.module_exceptions import ModuleAlreadyExistsException, ModuleNotFoundException
-from models.db import SessionLocal
-from repositories.module_repository import ModuleRepository
-from schemas.module_schema import ModuleCreate, ModulePaginatedResponse, ModuleResponse, ModuleUpdate
+from ..exceptions.module_exceptions import ModuleAlreadyExistsException, ModuleNotFoundException
+from ..models.db import SessionLocal
+from ..repositories.module_repository import ModuleRepository
+from ..schemas.module_schema import ModuleCreate, ModulePaginatedResponse, ModuleResponse, ModuleUpdate
 
 logger = logging.getLogger(__name__)
 

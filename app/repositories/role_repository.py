@@ -3,8 +3,8 @@ import logging
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from models.db_models import Permission, Role
-from schemas.role_schema import RoleCreate, RoleUpdate
+from ..models.db_models import Permission, Role
+from ..schemas.role_schema import RoleCreate, RoleUpdate
 
 logger = logging.getLogger(__name__)
 

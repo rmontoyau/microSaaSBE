@@ -3,21 +3,21 @@ from math import ceil
 
 from sqlalchemy.orm import Session
 
-from exceptions.user_exceptions import (
+from ..exceptions.user_exceptions import (
     ForbiddenResourceException,
     UserAlreadyExistsException,
     UserCreationException,
     UserNotFoundException,
 )
-from models.db import SessionLocal
-from repositories.user_repository import UserRepository
-from schemas.user_schema import (
+from ..models.db import SessionLocal
+from ..repositories.user_repository import UserRepository
+from ..schemas.user_schema import (
     UserCreate,
     UserPaginatedResponse,
     UserResponse,
     UserUpdate,
 )
-from utils.utils import generate_activation_token, generate_uuid
+from ..utils.utils import generate_activation_token, generate_uuid
 
 logger = logging.getLogger(__name__)
 

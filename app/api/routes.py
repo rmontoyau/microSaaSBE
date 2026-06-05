@@ -1,11 +1,11 @@
 from flask import Flask
 
-from api.error_handlers import register_error_handlers
-from api.v1.health_controller import health_bp
-from api.v1.module import module_bp
-from api.v1.role import role_bp
-from api.v1.tenant import tenant_bp
-from api.v1.users import users_bp
+from .error_handlers import register_error_handlers
+from .v1.health_controller import health_bp
+from .v1.module import module_bp
+from .v1.role import role_bp
+from .v1.tenant import tenant_bp
+from .v1.users import users_bp
 
 
 def register_routes(app: Flask) -> None:

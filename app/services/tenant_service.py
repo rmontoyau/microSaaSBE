@@ -3,24 +3,23 @@ from math import ceil
 import traceback
 from sqlalchemy.orm import Session
 
-from schemas.user_schema import UserCreate, UserCreate, UserResponse
-from schemas.user_schema import UserResponse
-from exceptions.tenant_exceptions import (
+from ..exceptions.tenant_exceptions import (
     TenantAlreadyExistsException,
     TenantCreationException,
     TenantNotFoundException,
 )
-from exceptions.user_exceptions import UserAlreadyExistsException
-from models.db import SessionLocal
-from repositories.tenant_repository import TenantRepository
-from repositories.user_repository import UserRepository
-from schemas.tenant_schema import (
+from ..exceptions.user_exceptions import UserAlreadyExistsException
+from ..models.db import SessionLocal
+from ..repositories.tenant_repository import TenantRepository
+from ..repositories.user_repository import UserRepository
+from ..schemas.tenant_schema import (
     TenantPaginatedResponse,
     TenantResponse,
     TenantUpdate,
     TenantWithOwnerCreate,
 )
-from utils.utils import generate_activation_token, generate_uuid
+from ..schemas.user_schema import UserCreate, UserResponse
+from ..utils.utils import generate_activation_token, generate_uuid
 
 logger = logging.getLogger(__name__)
 

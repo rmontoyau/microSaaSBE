@@ -14,13 +14,13 @@ class UserUpdate(BaseModel):
 
 
 class UserResponse(BaseModel):
-    #id: int
+    id: int
     uuid: str
     name: str
     email: str
     status: str
-    #is_system_user: bool
-    #activation_token: str | None
+    is_system_user: bool
+    activation_token: str | None
     created_at: datetime
     updated_at: datetime
 

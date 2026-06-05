@@ -3,10 +3,10 @@ from math import ceil
 
 from sqlalchemy.orm import Session
 
-from exceptions.role_exceptions import RoleAlreadyExistsException, RoleNotFoundException
-from models.db import SessionLocal
-from repositories.role_repository import RoleRepository
-from schemas.role_schema import (
+from ..exceptions.role_exceptions import RoleAlreadyExistsException, RoleNotFoundException
+from ..models.db import SessionLocal
+from ..repositories.role_repository import RoleRepository
+from ..schemas.role_schema import (
     AssignPermissionsRequest,
     RoleCreate,
     RolePaginatedResponse,

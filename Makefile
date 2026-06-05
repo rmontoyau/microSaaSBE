@@ -1,7 +1,10 @@
 .DEFAULT_GOAL := help
 
+PYTHON := /home/rudy/Documentos/proyectos/microSaaSBE/.venv/bin/python
+
 help:
 	@echo "Comandos disponibles:"
+	@echo "  make test         - Ejecuta pytest con el Python del .venv"
 	@echo "  make mysql-create   - Crea el contenedor mysql-db"
 	@echo "  make mysql-run      - Inicia el contenedor mysql-db"
 	@echo "  make mysql-stop     - Detiene el contenedor mysql-db"
@@ -12,6 +15,9 @@ help:
 	@echo "  make alembic-create message=create_users_table - Crea una migration nueva"
 	@echo "  make alembic-upgrade - Ejecuta alembic upgrade head"
 	@echo "  make alembic-downgrade revision=-1 - Ejecuta alembic downgrade"
+
+test:
+	$(PYTHON) -m pytest tests/
 
 mysql-create:
 	docker run -d \

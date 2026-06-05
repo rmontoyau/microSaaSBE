@@ -3,8 +3,8 @@ import logging
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from models.db_models import Modules, Permission
-from schemas.module_schema import ModuleUpdate
+from ..models.db_models import Modules, Permission
+from ..schemas.module_schema import ModuleUpdate
 
 logger = logging.getLogger(__name__)
 
