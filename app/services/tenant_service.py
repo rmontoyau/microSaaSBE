@@ -3,6 +3,8 @@ from math import ceil
 import traceback
 from sqlalchemy.orm import Session
 
+from schemas.user_schema import UserCreate, UserCreate, UserResponse
+from schemas.user_schema import UserResponse
 from exceptions.tenant_exceptions import (
     TenantAlreadyExistsException,
     TenantCreationException,
@@ -77,6 +79,64 @@ class TenantService:
                         "is_system_user": False,
                         "activation_token": generate_activation_token(
                             str(data.user.email), data.user.name
+                        ),
+                        "auth_provider": None,
+                        "auth_provider_user_id": None,
+                        "last_login": None,
+                    }
+                )
+                user_repo.add_user_to_tenant(user.id, tenant.id)
+                session.commit()
+                return TenantResponse.model_validate(tenant)
+            except Exception as e:
+                session.rollback()
+                print(traceback.format_exc())
+                raise TenantCreationException(str(e)) from e
+        finally:
+            session.close()
+    
+    def create_tenant_user(self, data: UserCreate, tenant_id: int) -> UserResponse:
+        """
+        Crea un usuario para un tenant existente.
+
+        Args:
+            data: Schema validado con datos del usuario.
+            tenant_id: ID del tenant al que se asociará el usuario.
+
+
+        Returns:
+            TenantResponse con el tenant creado.
+
+        Raises:
+            TenantAlreadyExistsException: Si ya existe un tenant con el email o nombre indicado.
+            UserAlreadyExistsException: Si ya existe un usuario con el email del owner.
+            TenantCreationException: Si falla la escritura en base de datos.
+        """
+        session: Session = SessionLocal()
+        tenant_repo = TenantRepository(session)
+        user_repo = UserRepository(session)
+
+        try:
+
+            if user_repo.get_by_email(str(data.email)):
+                raise UserAlreadyExistsException(
+                    f"Usuario con email {data.email} ya existe"
+                )
+
+            try:
+                tenant = tenant_repo.get_by_id(tenant_id)
+                if not tenant:
+                    raise TenantNotFoundException(f"Tenant {tenant_id} no encontrado")
+                
+                user = user_repo.create(
+                    {
+                        "uuid": generate_uuid(),
+                        "name": data.name,
+                        "email": str(data.email),
+                        "status": "pending",
+                        "is_system_user": False,
+                        "activation_token": generate_activation_token(
+                            str(data.email), data.name
                         ),
                         "auth_provider": None,
                         "auth_provider_user_id": None,

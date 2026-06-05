@@ -1,0 +1,30 @@
+Utilizando las reglas de claude.md
+Creame el prompt para indicarle a claude code que realice las siguientes tareas
+--
+Se crearán los roles y permisos y modulos para para el microsaas. 
+Utiliza las tablas Role, Permission como su tabla intermedia y la tabla Modules definidos en app/modes/db_models.py
+
+Modulos
+  Crea los métodos complestos desde el API los schemas, los procesos de base de datos y más
+  Crea un archivo en api/v1/ llamado module
+  alli crearás los métodos para crear, editar y consultar modulos; crea un enpoint llamado search, el cual recibe un texto e internamente este buscará si existe uno o muchos modulos que coincidan con la busqueda(internamente en base de datos se consultara por module name y module description)
+  Existe un campo llamado display_name que es el valor que recibe el endpoint y existe otro campo llamado name que es el snake_case del nombre ie: el modulo se llama gestion usuarios se l name seria gestion_usuarios.
+
+  Por cada module se crearan los siguientes permissions: read, create, update, delete de la siguiente forma: toma el name del modulo y agregale el permiso, ie: el modulo se llama tenant, los nombres de los permisos seria tenant.read, tenant.create, tenant.update, tenant.delete.
+
+  Los permisos no cuentan con enpoint
+Role
+  Crea los métodos complestos desde el API los schemas, los procesos de base de datos y más
+  crea un archivo en api/v1/ llamado role
+  Crea los métodos CRUD para los roles,  crea tambien un metodo para asignar permisos a los roles. el enpoint recibiria una lista de permissions como el siguiente:
+  {
+    "role":"role name",
+    "permissions":[
+        "tenant.update"
+        "tenant.read",
+        "user.read"
+    ]
+
+  }
+
+Hazme las preguntas necesarioas para aclarar cualquier duda  

@@ -69,3 +69,4 @@ class TenantRepository:
             select(Tenant).where(condition).offset(offset).limit(page_size)
         ).scalars().all()
         return list(tenants), total
+

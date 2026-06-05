@@ -78,22 +78,28 @@ get_by_filters()  # para queries con múltiples filtros
 - **SOLO** retorna respuesta HTTP.
 - **NUNCA** contiene lógica de negocio.
 - **NUNCA** accede a Repository o Model directamente.
-- Deja que las excepciones custom suban al handler global; el controlador no formatea errores (ver sección 7).
+- Toda la lógica del controlador va dentro de un try/except. El except loguea con `logger.exception()` y re-lanza la excepción especifica para el endpoint.
 
 ```python
 # CORRECTO
+logger = logging.getLogger(__name__)
+
 @bp.route("/api/v1/users", methods=["POST"])
 def create_user():
-    body = request.get_json(silent=True)
-    if body is None:
-        raise InvalidBodyException("Body ausente o no es JSON válido")
-    data = UserCreate(**body)
-    result = user_service.create(data)
-    return jsonify({
-        "data": result.model_dump(),
-        "message": "success",
-        "status": 201
-    }), 201
+    try:
+        body = request.get_json(silent=True)
+        if body is None:
+            raise InvalidBodyException("Body ausente o no es JSON válido")
+        data = UserCreate(**body)
+        result = user_service.create(data)
+        return jsonify({
+            "data": result.model_dump(),
+            "message": "success",
+            "status": 201
+        }), 201
+    except Exception as e:
+        logger.exception(e, exc_info=True)
+        return jsonify({"error": str(e)}), 409 
 
 # INCORRECTO — lógica de negocio en el controlador
 @bp.route("/api/v1/users", methods=["POST"])
@@ -203,49 +209,84 @@ class UserAlreadyExistsException(Exception):
     pass
 ```
 
-### Manejo por defecto → handler global
+### Try/except en controladores → loguear y re-lanzar
+- Todo el cuerpo de cada función controladora va dentro de un bloque try/except.
+- El `except` **siempre** hace dos cosas: loguear el traceback completo con `logger.exception()` y re-lanzar la excepción con `raise`.
+- El `except` **nunca** construye la respuesta HTTP ni decide el código de estado: eso es exclusivo del handler global.
+- El propósito del try/except en el controlador es garantizar que **todo error quede logueado con contexto** (endpoint, método HTTP) antes de subir al handler global.
+
+```python
+# CORRECTO — loguea con contexto y re-lanza
+logger = logging.getLogger(__name__)
+
+@bp.route("/api/v1/users", methods=["POST"])
+def create_user():
+    try:
+        body = request.get_json(silent=True)
+        if body is None:
+            raise InvalidBodyException("JSON válido")
+        data = UserCreate(**body)
+        result = user_service.create(data)
+        return jsonify({
+            "data": result.model_dump(),
+            "message": "success",
+            "status": 201
+        }), 201
+    except Exception as e:
+        logger.exception("Error en POST /api/v1/users")
+        return jsonify({"error": str(e)}), 409 
+
+# INCORRECTO — construye la respuesta HTTP en el controlador
+try:
+    result = user_service.create(data)
+except UserAlreadyExistsException as e:
+    return jsonify({"error": str(e)}), 409  # NUNCA: el formato vive en el handler global
+```
+
+### Handler global → único responsable de formatear errores HTTP
 - El formateo de errores HTTP ocurre en **un único lugar**: handlers globales registrados a nivel de app (`@app.errorhandler`).
-- Cada excepción custom mapea a su código HTTP en el handler global.
-- El controlador **no** hace try/except para construir respuestas de error: deja que la excepción suba al handler global.
+- Cada excepción custom tiene su handler registrado, que mapea al código HTTP y al mensaje correspondiente.
+- El mensaje en la respuesta al cliente es **texto fijo por tipo de excepción**, nunca `str(e)`. Esto evita exponer detalles internos al cliente.
+- El handler global **no** vuelve a loguear: el log ya ocurrió en el controlador. Si la excepción viene de fuera del controlador (middleware, etc.), el handler sí loguea.
+- Debe existir un handler de último recurso para `Exception` genérica que retorne 500.
 
 ```python
 # app/__init__.py (o módulo de handlers)
 @app.errorhandler(UserNotFoundException)
 def handle_user_not_found(e):
-    logger.error("Recurso no encontrado: %s", str(e))
     return jsonify({
-        "error": str(e),
+        "error": "Recurso no encontrado",
         "code": "USER_NOT_FOUND",
         "status": 404
     }), 404
-```
 
-### Try/except local → solo para enriquecer y re-lanzar
-- El try/except dentro del controlador o service **solo** se permite para capturar, agregar contexto y **volver a lanzar** una excepción custom.
-- **Nunca** se usa para construir la respuesta HTTP final ni para decidir el código de estado: eso es exclusivo del handler global.
+@app.errorhandler(UserAlreadyExistsException)
+def handle_user_already_exists(e):
+    return jsonify({
+        "error": "El recurso ya existe",
+        "code": "USER_ALREADY_EXISTS",
+        "status": 409
+    }), 409
 
-```python
-# CORRECTO — enriquece y re-lanza; el handler global formatea
-try:
-    return user_service.create(data)
-except UserAlreadyExistsException as e:
-    raise UserAlreadyExistsException(f"Email {data.email} ya registrado") from e
-
-# INCORRECTO — construye la respuesta HTTP localmente
-try:
-    return user_service.create(data)
-except UserAlreadyExistsException as e:
-    return jsonify({"error": str(e)}), 409  # NUNCA: el formato vive en el handler global
+# Handler de último recurso — errores no contemplados
+@app.errorhandler(Exception)
+def handle_unexpected_error(e):
+    logger.exception("Error inesperado no controlado")
+    return jsonify({
+        "error": "Error interno del servidor",
+        "code": "INTERNAL_ERROR",
+        "status": 500
+    }), 500
 ```
 
 ### Stack trace → nunca en la respuesta HTTP
 - El stack trace **nunca** se incluye en el JSON de respuesta, en ningún ambiente.
-- El stack trace va únicamente al log (consola en local/dev, CloudWatch en staging/production), usando `logger.exception()` o `logger.error(..., exc_info=True)`.
+- El stack trace va únicamente al log (consola en local/dev, CloudWatch en staging/production), usando `logger.exception()`.
 
 ### Formato estándar de error (todos los ambientes)
 ```json
 {
-  "error": "Mensaje legible para el desarrollador",
+  "error": "Mensaje legible, texto fijo por tipo de excepción",
   "code": "ERROR_CODE_EN_UPPER_SNAKE_CASE",
   "status": 400
 }
@@ -617,6 +658,9 @@ ruff format .
 - Hacer `commit` o `rollback` de la sesión DB desde un repository (siempre es responsabilidad del service).
 - Inventar nombres de variables de entorno que no sigan UPPER_SNAKE_CASE con `_`.
 - Incluir el stack trace en la respuesta HTTP en cualquier ambiente (solo va al log).
-- Construir la respuesta de error o decidir el código HTTP fuera del handler global (el try/except local solo enriquece y re-lanza).
+- Construir la respuesta de error o decidir el código HTTP fuera del handler global.
+- Escribir un controlador sin envolver su lógica en try/except que loguee con `logger.exception()` y re-lance con `raise`.
+- Usar `str(e)` como mensaje de error en la respuesta al cliente; el mensaje es texto fijo por tipo de excepción.
 - Validar permisos en el repository (la autorización por recurso vive en el service; ver sección 6).
 - Devolver una respuesta exitosa sin el envoltorio `{"data", "message", "status"}` (salvo 204 No Content).
+- Omitir el handler de último recurso para `Exception` genérica en el handler global.

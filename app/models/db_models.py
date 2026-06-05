@@ -272,9 +272,7 @@ class Permission(Base, TimestampMixin):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
-    display_name: Mapped[str] = mapped_column(String(100), nullable=False)
     module_id: Mapped[int] = mapped_column(ForeignKey("modules.id"), nullable=False)
-    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     roles: Mapped[list["Role"]] = relationship(
         "Role",
         secondary="role_permissions",

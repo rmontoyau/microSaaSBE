@@ -1,0 +1,8 @@
+utilizando las reglas de claude.md
+creame el prompt para indicarle a claude code que realice las siguientes tareas
+
+actualmente si existe un error este se esta retornarndo al cliente. mediante un raise error
+esto debe cambiarse los enpoints siempre deben responder algun mensaje indicando que occurio un error, pero no la descripción del mismo.
+los endpoints deben capturar las exepciones imprimir en logs a detalle con traceback y retornar un error code y un mensaje al cliente
+
+hazme las preguntas necesarioas para aclarar cualquier duda  

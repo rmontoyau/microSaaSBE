@@ -3,13 +3,15 @@ import logging
 from flask import Flask, jsonify
 from pydantic import ValidationError
 
-from app.exceptions.base_exceptions import InvalidBodyException
-from app.exceptions.tenant_exceptions import (
+from exceptions.base_exceptions import HeaderNotFoundException, InvalidBodyException
+from exceptions.module_exceptions import ModuleAlreadyExistsException, ModuleNotFoundException
+from exceptions.role_exceptions import RoleAlreadyExistsException, RoleNotFoundException
+from exceptions.tenant_exceptions import (
     TenantAlreadyExistsException,
     TenantCreationException,
     TenantNotFoundException,
 )
-from app.exceptions.user_exceptions import (
+from exceptions.user_exceptions import (
     ForbiddenResourceException,
     UserAlreadyExistsException,
     UserCreationException,
@@ -55,12 +57,42 @@ def register_error_handlers(app: Flask) -> None:
         logger.warning("Acceso denegado: %s", str(e))
         return jsonify({"error": str(e), "code": "FORBIDDEN_RESOURCE", "status": 403}), 403
 
+    @app.errorhandler(HeaderNotFoundException)
+    def handle_header_not_found(e: HeaderNotFoundException):
+        logger.warning("Header requerido ausente: %s", str(e))
+        return jsonify({"error": str(e), "code": "HEADER_NOT_FOUND", "status": 400}), 400
+
     @app.errorhandler(InvalidBodyException)
     def handle_invalid_body(e: InvalidBodyException):
         logger.warning("Body inválido: %s", str(e))
         return jsonify({"error": str(e), "code": "INVALID_BODY", "status": 400}), 400
 
+    @app.errorhandler(ModuleNotFoundException)
+    def handle_module_not_found(e: ModuleNotFoundException):
+        logger.error("Módulo no encontrado: %s", str(e))
+        return jsonify({"error": str(e), "code": "MODULE_NOT_FOUND", "status": 404}), 404
+
+    @app.errorhandler(ModuleAlreadyExistsException)
+    def handle_module_already_exists(e: ModuleAlreadyExistsException):
+        logger.warning("Conflicto de módulo: %s", str(e))
+        return jsonify({"error": str(e), "code": "MODULE_ALREADY_EXISTS", "status": 409}), 409
+
+    @app.errorhandler(RoleNotFoundException)
+    def handle_role_not_found(e: RoleNotFoundException):
+        logger.error("Rol no encontrado: %s", str(e))
+        return jsonify({"error": str(e), "code": "ROLE_NOT_FOUND", "status": 404}), 404
+
+    @app.errorhandler(RoleAlreadyExistsException)
+    def handle_role_already_exists(e: RoleAlreadyExistsException):
+        logger.warning("Conflicto de rol: %s", str(e))
+        return jsonify({"error": str(e), "code": "ROLE_ALREADY_EXISTS", "status": 409}), 409
+
     @app.errorhandler(ValidationError)
     def handle_validation_error(e: ValidationError):
         logger.warning("Error de validación: %s", str(e))
-        return jsonify({"error": "Datos de entrada inválidos", "code": "VALIDATION_ERROR", "status": 400}), 400
+        return jsonify({"error": str(e), "code": "VALIDATION_ERROR", "status": 400}), 400
+
+    @app.errorhandler(Exception)
+    def handle_unexpected_error(e: Exception):
+        logger.exception(e, exc_info=True)
+        return jsonify({"error": str(e), "code": "INTERNAL_ERROR", "status": 500}), 500
