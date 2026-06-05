@@ -1,0 +1,45 @@
+utilizando las reglas de claude.md
+creame el prompt para indicarle a claude code que realice las siguientes tareas
+
+Quiero indicarle a claude code que me cree el primer flijo llamado tenant e users
+
+Utililando los modelos tenanty users definidos en app/modes/db_models.py
+
+Crear los metodos completos desde el API, los schemas, los procesos de bases de datos y más
+
+Crea un archivo en api/v1/ llamado tenat -> api/v1/tenant
+
+alli crearás los métodos para crear, editar y consultar tenants; crea un enpoint llamado search, el cual recibe un texto e internamente este buscará si existe uno o muchos tenant que coincidan con la busqueda(internamente en base de datos se consultara por tenant email y tenant name)
+
+Cuando se crea un tenant debe ir acompañado por un usuario que será el owner del tenant, y debe crearse con el status pending, por lo tanto debe recibir un json de esta forma
+
+{
+
+    "tenant":{
+        "name": "tenant name",
+        "email: "tenant@email.com"
+    }
+    "user": {
+        "name":"user name",
+        "email":"user@email.com"
+    }
+
+}
+internamente debe validad que no exista un tenant o un usuario con el mismo email.
+inventa un metoto en utils/utils.py que genere un activation_token para usuario, este debe ser unico, puedes usar la información de user para crearlo. Los demás campos de user se almacenarán como nulos o vacios segun la regla de db_models.
+
+Esta previsto a futuro integrar aws cognito para el manejo de usuarios, pero de momento no hagas nada.
+los endpoint de usuarios pertenecientes a un tenant se manejara de esta forma
+api/v1/tenant/users
+para saber de que tenant se esta tratando se mediante jwt, pero no se implementará aun entonces se leeerá de un header llamado tenant_id
+debe existir la forma de buscar usuarios, que sera /api/v1/tenant/users/search 
+el cual recibe un texto e internamente este buscará si existe uno o muchos usuarios que coincidan con la busqueda(internamente en base de datos se consultara por user email y user name) y se retornarán unicamente los asociados al tenant.(PROHIVIDO QUE UN USUARIO O TENANT TENGA ACCESO A INFORMACIÓN DE OTRO TENANT   )
+#usuarios del sistema
+
+Existen usuarios de sistema, como el super usario y otros que estan por definir, estos se manejaŕan en un archivo inpendiente: /api/v1/users.py
+los usuarios creados aqui se marcarán con is_user_system como true a la hora de crearlos.
+el resto del comportamiento es igual.
+Crea los unit testing para cada método.
+
+
+hazme las preguntas necesarioas para aclarar cualquier duda  

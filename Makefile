@@ -1,3 +1,18 @@
+.DEFAULT_GOAL := help
+
+help:
+	@echo "Comandos disponibles:"
+	@echo "  make mysql-create   - Crea el contenedor mysql-db"
+	@echo "  make mysql-run      - Inicia el contenedor mysql-db"
+	@echo "  make mysql-stop     - Detiene el contenedor mysql-db"
+	@echo "  make mysqsl-remove  - Elimina el contenedor mysql-db"
+	@echo "  make container-list - Lista los contenedores (compatibilidad)"
+	@echo "  make docker-containers - Lista los contenedores"
+	@echo "  make docker-volumes - Lista los volumenes"
+	@echo "  make alembic-create message=create_users_table - Crea una migration nueva"
+	@echo "  make alembic-upgrade - Ejecuta alembic upgrade head"
+	@echo "  make alembic-downgrade revision=-1 - Ejecuta alembic downgrade"
+
 mysql-create:
 	docker run -d \
 	--name mysql-db \
@@ -20,3 +35,18 @@ mysqsl-remove:
 
 container-list:
 	docker ps -a
+
+docker-containers:
+	docker ps -a
+
+docker-volumes:
+	docker volume ls
+
+alembic-create:
+	alembic revision --autogenerate -m "$(message)"
+
+alembic-upgrade:
+	alembic upgrade head
+
+alembic-downgrade:
+	alembic downgrade $(revision)

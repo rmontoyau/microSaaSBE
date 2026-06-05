@@ -1,0 +1,66 @@
+import logging
+
+from flask import Flask, jsonify
+from pydantic import ValidationError
+
+from app.exceptions.base_exceptions import InvalidBodyException
+from app.exceptions.tenant_exceptions import (
+    TenantAlreadyExistsException,
+    TenantCreationException,
+    TenantNotFoundException,
+)
+from app.exceptions.user_exceptions import (
+    ForbiddenResourceException,
+    UserAlreadyExistsException,
+    UserCreationException,
+    UserNotFoundException,
+)
+
+logger = logging.getLogger(__name__)
+
+
+def register_error_handlers(app: Flask) -> None:
+    @app.errorhandler(TenantNotFoundException)
+    def handle_tenant_not_found(e: TenantNotFoundException):
+        logger.error("Recurso no encontrado: %s", str(e))
+        return jsonify({"error": str(e), "code": "TENANT_NOT_FOUND", "status": 404}), 404
+
+    @app.errorhandler(TenantAlreadyExistsException)
+    def handle_tenant_already_exists(e: TenantAlreadyExistsException):
+        logger.warning("Conflicto de recurso: %s", str(e))
+        return jsonify({"error": str(e), "code": "TENANT_ALREADY_EXISTS", "status": 409}), 409
+
+    @app.errorhandler(TenantCreationException)
+    def handle_tenant_creation_error(e: TenantCreationException):
+        logger.error("Error en creación de tenant: %s", str(e))
+        return jsonify({"error": str(e), "code": "TENANT_CREATION_ERROR", "status": 500}), 500
+
+    @app.errorhandler(UserNotFoundException)
+    def handle_user_not_found(e: UserNotFoundException):
+        logger.error("Recurso no encontrado: %s", str(e))
+        return jsonify({"error": str(e), "code": "USER_NOT_FOUND", "status": 404}), 404
+
+    @app.errorhandler(UserAlreadyExistsException)
+    def handle_user_already_exists(e: UserAlreadyExistsException):
+        logger.warning("Conflicto de recurso: %s", str(e))
+        return jsonify({"error": str(e), "code": "USER_ALREADY_EXISTS", "status": 409}), 409
+
+    @app.errorhandler(UserCreationException)
+    def handle_user_creation_error(e: UserCreationException):
+        logger.error("Error en creación de usuario: %s", str(e))
+        return jsonify({"error": str(e), "code": "USER_CREATION_ERROR", "status": 500}), 500
+
+    @app.errorhandler(ForbiddenResourceException)
+    def handle_forbidden_resource(e: ForbiddenResourceException):
+        logger.warning("Acceso denegado: %s", str(e))
+        return jsonify({"error": str(e), "code": "FORBIDDEN_RESOURCE", "status": 403}), 403
+
+    @app.errorhandler(InvalidBodyException)
+    def handle_invalid_body(e: InvalidBodyException):
+        logger.warning("Body inválido: %s", str(e))
+        return jsonify({"error": str(e), "code": "INVALID_BODY", "status": 400}), 400
+
+    @app.errorhandler(ValidationError)
+    def handle_validation_error(e: ValidationError):
+        logger.warning("Error de validación: %s", str(e))
+        return jsonify({"error": "Datos de entrada inválidos", "code": "VALIDATION_ERROR", "status": 400}), 400

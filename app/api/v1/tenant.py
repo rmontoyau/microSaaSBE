@@ -1,0 +1,112 @@
+import logging
+
+from flask import Blueprint, jsonify, request
+
+from exceptions.base_exceptions import InvalidBodyException
+from schemas.tenant_schema import TenantUpdate, TenantWithOwnerCreate
+from schemas.user_schema import UserUpdate
+from services.tenant_service import TenantService
+from services.user_service import UserService
+
+logger = logging.getLogger(__name__)
+
+tenant_bp = Blueprint("tenant", __name__)
+tenant_service = TenantService()
+user_service = UserService()
+
+
+def _get_tenant_id_from_header() -> int:
+    """Lee y valida el header tenant_id. Lanza InvalidBodyException si falta o no es int."""
+    raw = (
+        request.headers.get("tenant-id")    )
+
+    if raw is None or not str(raw).strip():
+        raise InvalidBodyException("Header tenant_id es requerido")
+
+    try:
+        return int(raw)
+    except (TypeError, ValueError) as exc:
+        raise InvalidBodyException("Header tenant_id debe ser un entero") from exc
+
+@tenant_bp.route("/", methods=["POST"])
+def create_tenant():
+    body = request.get_json(silent=True)
+    if body is None:
+        raise InvalidBodyException("Body ausente o no es JSON válido")
+    data = TenantWithOwnerCreate(**body)
+    result = tenant_service.create(data)
+    return jsonify({"data": result.model_dump(), "message": "success", "status": 201}), 201
+
+
+@tenant_bp.route("/", methods=["GET"])
+def list_tenants():
+    page = int(request.args.get("page", 1))
+    page_size = int(request.args.get("page_size", 20))
+    result = tenant_service.get_all(page, page_size)
+    return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
+
+
+@tenant_bp.route("/search", methods=["GET"])
+def search_tenants():
+    q = request.args.get("q", "").strip()
+    if not q:
+        raise InvalidBodyException("Parámetro q es requerido")
+    page = int(request.args.get("page", 1))
+    page_size = int(request.args.get("page_size", 20))
+    result = tenant_service.search(q, page, page_size)
+    return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
+
+
+@tenant_bp.route("/users", methods=["GET"])
+def list_tenant_users():
+    tenant_id = _get_tenant_id_from_header()
+    page = int(request.args.get("page", 1))
+    page_size = int(request.args.get("page_size", 20))
+    result = user_service.get_all(page, page_size, tenant_id=tenant_id)
+    return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
+
+
+@tenant_bp.route("/users/search", methods=["GET"])
+def search_tenant_users():
+    tenant_id = _get_tenant_id_from_header()
+    q = request.args.get("q", "").strip()
+    if not q:
+        raise InvalidBodyException("Parámetro q es requerido")
+    page = int(request.args.get("page", 1))
+    page_size = int(request.args.get("page_size", 20))
+    result = user_service.search(q, page, page_size, tenant_id=tenant_id)
+    return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
+
+
+@tenant_bp.route("/users/<int:user_id>", methods=["GET"])
+def get_tenant_user(user_id: int):
+    tenant_id = _get_tenant_id_from_header()
+    result = user_service.get_by_id(user_id, tenant_id=tenant_id)
+    return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
+
+
+@tenant_bp.route("/users/<int:user_id>", methods=["PATCH"])
+def update_tenant_user(user_id: int):
+    tenant_id = _get_tenant_id_from_header()
+    body = request.get_json(silent=True)
+    if body is None:
+        raise InvalidBodyException("Body ausente o no es JSON válido")
+    data = UserUpdate(**body)
+    result = user_service.update(user_id, data, tenant_id=tenant_id)
+    return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
+
+
+@tenant_bp.route("/<int:tenant_id>", methods=["GET"])
+def get_tenant(tenant_id: int):
+    result = tenant_service.get_by_id(tenant_id)
+    return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
+
+
+@tenant_bp.route("/<int:tenant_id>", methods=["PATCH"])
+def update_tenant(tenant_id: int):
+    body = request.get_json(silent=True)
+    if body is None:
+        raise InvalidBodyException("Body ausente o no es JSON válido")
+    data = TenantUpdate(**body)
+    result = tenant_service.update(tenant_id, data)
+    return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200

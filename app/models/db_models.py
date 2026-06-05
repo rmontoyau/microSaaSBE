@@ -29,12 +29,14 @@ class User(Base, TimestampMixin):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    uuid: Mapped[str] = mapped_column(String(36), nullable=False, unique=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     status: Mapped[str] = mapped_column(String(50), nullable=False)
     activation_token: Mapped[str | None] = mapped_column(String(255), nullable=True, unique=True)
     auth_provider: Mapped[str | None] = mapped_column(String(50), nullable=True)
     auth_provider_user_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    is_system_user: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     last_login: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     tenants: Mapped[list[Tenant]] = relationship(
@@ -52,6 +54,7 @@ class Tenant(Base, TimestampMixin):
     __tablename__ = "tenants"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    uuid: Mapped[str] = mapped_column(String(36), nullable=False, unique=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     status: Mapped[int] = mapped_column(Integer, nullable=False, default=0)  # Usar TenantStates enum
