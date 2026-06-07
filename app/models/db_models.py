@@ -1,11 +1,16 @@
 ﻿from __future__ import annotations
 
 from datetime import date, datetime
-
+from enum import Enum 
 import sqlalchemy as sa
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
-
+from .enums import (
+    UserStatus,
+    TenantStatus,
+    ResourceKey,
+    ApiKeyStatus,
+)
 
 class Base(DeclarativeBase):
     pass
@@ -32,12 +37,14 @@ class User(Base, TimestampMixin):
     uuid: Mapped[str] = mapped_column(String(36), nullable=False, unique=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
-    status: Mapped[str] = mapped_column(String(50), nullable=False)
+    status: Mapped[str | None] = mapped_column(String(15), nullable=True)
     activation_token: Mapped[str | None] = mapped_column(String(255), nullable=True, unique=True)
     auth_provider: Mapped[str | None] = mapped_column(String(50), nullable=True)
     auth_provider_user_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     is_system_user: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     last_login: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    is_owner: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
 
     tenants: Mapped[list[Tenant]] = relationship(
         "Tenant",
@@ -57,7 +64,7 @@ class Tenant(Base, TimestampMixin):
     uuid: Mapped[str] = mapped_column(String(36), nullable=False, unique=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
-    status: Mapped[int] = mapped_column(Integer, nullable=False, default=0)  # Usar TenantStates enum
+    status:  Mapped[str | None] = mapped_column(String(15), nullable=True)
     is_individual: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     users: Mapped[list[User]|None] = relationship(
         "User",
@@ -109,13 +116,20 @@ tenant_users = sa.Table(
 
 class TenantUsage(Base, TimestampMixin):
     __tablename__ = "tenant_usage"
-
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "resource", "usage_date", name="uq_tenant_usage_resource_date"),
+    )
+ 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id"), nullable=False)
-    resource: Mapped[str] = mapped_column(String(50), nullable=False)
-    usage_value: Mapped[int] = mapped_column(Integer, nullable=False)
+    resource:  Mapped[str | None] = mapped_column(String(50), nullable=True)
+    usage_value: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     usage_date: Mapped[date] = mapped_column(Date, nullable=False)
-
+ 
+    # Control de alertas — evita enviar la misma alerta múltiples veces en el mismo período
+    alerted_80_percent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    alerted_limit_reached_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+ 
     tenant: Mapped[Tenant] = relationship("Tenant", back_populates="usage")
 
 
@@ -131,23 +145,22 @@ class TenantSettings(Base, TimestampMixin):
     tenant: Mapped[Tenant] = relationship("Tenant", back_populates="settings")
 
 
-class TenantApiKey(Base):
+class TenantApiKey(Base, TimestampMixin):
     __tablename__ = "tenant_api_keys"
-
+ 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id"), nullable=False)
     domain_id: Mapped[int | None] = mapped_column(ForeignKey("tenant_domains.id"), nullable=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     key_prefix: Mapped[str] = mapped_column(String(50), nullable=False)
     key_hash: Mapped[str] = mapped_column(String(255), nullable=False)
-    status: Mapped[str] = mapped_column(String(50), nullable=False)
+    status:  Mapped[str | None] = mapped_column(String(15), nullable=True)
     scopes: Mapped[str] = mapped_column(String(255), nullable=False)
     created_by_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=sa.func.now())
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-
+ 
     tenant: Mapped[Tenant] = relationship("Tenant", back_populates="api_keys")
     domain: Mapped[TenantDomains | None] = relationship("TenantDomains")
     created_by_user: Mapped[User] = relationship("User")
