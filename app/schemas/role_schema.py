@@ -4,22 +4,28 @@ from pydantic import BaseModel, ConfigDict
 
 
 class RoleCreate(BaseModel):
-    name: str
+    display_name: str
+    description: str | None
 
+class RoleSave(BaseModel):
+    display_name: str
+    description: str | None
+    name: str
 
 class RoleUpdate(BaseModel):
-    name: str
+    display_name: str
+    description: str | None
 
 
 class RoleResponse(BaseModel):
     id: int
-    name: str
     display_name: str
+    name: str
     description: str | None
-    is_system_role: bool
-    created_at: datetime
-    updated_at: datetime
-
+    #is_system_role: bool
+    #created_at: datetime
+    #updated_at: datetime
+    permissions: list[str] = []
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -29,6 +35,7 @@ class RolePaginatedResponse(BaseModel):
     page_size: int
     total_pages: int
     total_rows: int
+
 
 
 class AssignPermissionsRequest(BaseModel):

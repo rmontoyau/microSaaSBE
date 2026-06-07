@@ -1,10 +1,12 @@
 import logging
-
-from sqlalchemy import func, select
+from sqlalchemy.dialects import mysql
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.api.v1 import role
+
 from ..models.db_models import Permission, Role
-from ..schemas.role_schema import RoleCreate, RoleUpdate
+from ..schemas.role_schema import RoleCreate, RoleResponse, RoleUpdate
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +32,7 @@ class RoleRepository:
         total: int = self.session.execute(
             select(func.count()).select_from(Role)
         ).scalar()
+
         roles = self.session.execute(
             select(Role).offset(offset).limit(page_size)
         ).scalars().all()
@@ -38,7 +41,8 @@ class RoleRepository:
     def create(self, data: RoleCreate) -> Role:
         role = Role(
             name=data.name,
-            display_name=data.name,
+            display_name=data.display_name,
+            description=data.description,
             is_system_role=False,
         )
         self.session.add(role)
@@ -66,8 +70,29 @@ class RoleRepository:
         """Retorna los permisos que existen en BD con los nombres dados. Ignora los que no existen."""
         if not names:
             return []
+        condition =select(Permission).where(Permission.name.in_(names))
         return list(
             self.session.execute(
-                select(Permission).where(Permission.name.in_(names))
+                condition
             ).scalars().all()
         )
+
+    def get_roles_with_permissions(self, role_name: str, page: int, page_size: int) -> tuple[list[RoleResponse], int]:
+        offset = (page - 1) * page_size
+        condition = or_ (
+            Role.name.ilike(f"%{role_name}%"),
+            Role.display_name.ilike(f"%{role_name}%")
+        )
+        total: int = self.session.execute(
+            select(func.count()).select_from(Role).where(condition)
+        ).scalar()
+        roles = self.session.execute(
+            select(Role)
+            .options(selectinload(Role.permissions))
+            .where(condition)
+            .offset(offset)
+            .limit(page_size)
+        ).scalars().all()
+
+       
+        return roles, total

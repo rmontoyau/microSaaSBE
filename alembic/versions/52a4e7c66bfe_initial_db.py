@@ -102,8 +102,7 @@ def upgrade() -> None:
     )
     op.create_table('permissions',
     sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('name', sa.String(length=50), nullable=False),
-    sa.Column('display_name', sa.String(length=100), nullable=False),
+    sa.Column('name', sa.String(length=50), nullable=False),    
     sa.Column('module_id', sa.Integer(), nullable=False),
     sa.Column('description', sa.Text(), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=False),

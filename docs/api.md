@@ -1,0 +1,810 @@
+# API Reference
+
+Este documento lista los endpoints disponibles bajo `/api/v1/` y muestra la estructura de datos que recibe y retorna cada uno.
+
+## Convenciones generales
+
+- Las respuestas exitosas usan el envoltorio estándar:
+
+```json
+{
+  "data": {},
+  "message": "success",
+  "status": 200
+}
+```
+
+- Los endpoints `DELETE` retornan `204 No Content` sin body.
+- Los endpoints de tenant que operan sobre usuarios requieren el header `tenant_id`.
+- Los listados y búsquedas usan `page` y `page_size` como query params opcionales.
+
+## Health
+
+### GET /api/v1/health/
+
+Recibe:
+
+- Sin body
+- Sin query params
+- Sin headers especiales
+
+Retorna:
+
+```json
+{
+  "status": "ok"
+}
+```
+
+## Users de sistema
+
+### POST /api/v1/user/
+
+Recibe:
+
+```json
+{
+  "name": "John Doe",
+  "email": "john@example.com"
+}
+```
+
+Retorna `201`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "uuid": "c8d4c7b1-2a2d-4a68-8f8e-1e4b2d6f0a11",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "status": "pending",
+    "is_system_user": true,
+    "activation_token": "activation-token",
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:00:00Z"
+  },
+  "message": "success",
+  "status": 201
+}
+```
+
+### GET /api/v1/user/
+
+Recibe:
+
+- Query params opcionales: `page`, `page_size`
+- Ejemplo: `?page=1&page_size=20`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "rows": [
+      {
+        "id": 1,
+        "uuid": "c8d4c7b1-2a2d-4a68-8f8e-1e4b2d6f0a11",
+        "name": "John Doe",
+        "email": "john@example.com",
+        "status": "pending",
+        "is_system_user": true,
+        "activation_token": "activation-token",
+        "created_at": "2026-06-06T12:00:00Z",
+        "updated_at": "2026-06-06T12:00:00Z"
+      }
+    ],
+    "page": 1,
+    "page_size": 20,
+    "total_pages": 1,
+    "total_rows": 1
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### GET /api/v1/user/search
+
+Recibe:
+
+- Query params requeridos: `q`
+- Query params opcionales: `page`, `page_size`
+- Ejemplo: `?q=john&page=1&page_size=20`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "rows": [],
+    "page": 1,
+    "page_size": 20,
+    "total_pages": 0,
+    "total_rows": 0
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### GET /api/v1/user/{user_id}
+
+Recibe:
+
+- Path param: `user_id`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "uuid": "c8d4c7b1-2a2d-4a68-8f8e-1e4b2d6f0a11",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "status": "pending",
+    "is_system_user": true,
+    "activation_token": "activation-token",
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:00:00Z"
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### PATCH /api/v1/user/{user_id}
+
+Recibe:
+
+```json
+{
+  "name": "John Updated",
+  "email": "john.updated@example.com"
+}
+```
+
+Los campos son opcionales; se actualizan solo los que vengan con valor.
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "uuid": "c8d4c7b1-2a2d-4a68-8f8e-1e4b2d6f0a11",
+    "name": "John Updated",
+    "email": "john.updated@example.com",
+    "status": "pending",
+    "is_system_user": true,
+    "activation_token": "activation-token",
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:05:00Z"
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+## Tenants
+
+### POST /api/v1/tenant/
+
+Recibe:
+
+```json
+{
+  "tenant": {
+    "name": "Acme Corp",
+    "email": "admin@acme.com"
+  },
+  "user": {
+    "name": "Acme Owner",
+    "email": "owner@acme.com"
+  }
+}
+```
+
+Retorna `201`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "uuid": "f4a7db71-9fd5-47f3-bf7c-9b0f6f8d6f20",
+    "name": "Acme Corp",
+    "email": "admin@acme.com",
+    "status": 0,
+    "is_individual": true,
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:00:00Z"
+  },
+  "message": "success",
+  "status": 201
+}
+```
+
+### GET /api/v1/tenant/
+
+Recibe:
+
+- Query params opcionales: `page`, `page_size`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "rows": [
+      {
+        "id": 1,
+        "uuid": "f4a7db71-9fd5-47f3-bf7c-9b0f6f8d6f20",
+        "name": "Acme Corp",
+        "email": "admin@acme.com",
+        "status": 0,
+        "is_individual": true,
+        "created_at": "2026-06-06T12:00:00Z",
+        "updated_at": "2026-06-06T12:00:00Z"
+      }
+    ],
+    "page": 1,
+    "page_size": 20,
+    "total_pages": 1,
+    "total_rows": 1
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### GET /api/v1/tenant/search
+
+Recibe:
+
+- Query params requeridos: `q`
+- Query params opcionales: `page`, `page_size`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "rows": [],
+    "page": 1,
+    "page_size": 20,
+    "total_pages": 0,
+    "total_rows": 0
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### GET /api/v1/tenant/users
+
+Recibe:
+
+- Header requerido: `tenant_id`
+- Query params opcionales: `page`, `page_size`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "rows": [
+      {
+        "id": 1,
+        "uuid": "c8d4c7b1-2a2d-4a68-8f8e-1e4b2d6f0a11",
+        "name": "John Doe",
+        "email": "john@example.com",
+        "status": "pending",
+        "is_system_user": false,
+        "activation_token": "activation-token",
+        "created_at": "2026-06-06T12:00:00Z",
+        "updated_at": "2026-06-06T12:00:00Z"
+      }
+    ],
+    "page": 1,
+    "page_size": 20,
+    "total_pages": 1,
+    "total_rows": 1
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### GET /api/v1/tenant/users/search
+
+Recibe:
+
+- Header requerido: `tenant_id`
+- Query params requeridos: `q`
+- Query params opcionales: `page`, `page_size`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "rows": [],
+    "page": 1,
+    "page_size": 20,
+    "total_pages": 0,
+    "total_rows": 0
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### POST /api/v1/tenant/users
+
+Recibe:
+
+- Header requerido: `tenant_id`
+
+```json
+{
+  "name": "Tenant User",
+  "email": "tenant.user@example.com"
+}
+```
+
+Retorna `201`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "uuid": "f4a7db71-9fd5-47f3-bf7c-9b0f6f8d6f20",
+    "name": "Acme Corp",
+    "email": "admin@acme.com",
+    "status": 0,
+    "is_individual": true,
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:00:00Z"
+  },
+  "message": "success",
+  "status": 201
+}
+```
+
+### GET /api/v1/tenant/users/{user_id}
+
+Recibe:
+
+- Header requerido: `tenant_id`
+- Path param: `user_id`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "uuid": "c8d4c7b1-2a2d-4a68-8f8e-1e4b2d6f0a11",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "status": "pending",
+    "is_system_user": false,
+    "activation_token": "activation-token",
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:00:00Z"
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### PATCH /api/v1/tenant/users/{user_id}
+
+Recibe:
+
+- Header requerido: `tenant_id`
+
+```json
+{
+  "name": "Tenant User Updated",
+  "email": "tenant.updated@example.com"
+}
+```
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "uuid": "c8d4c7b1-2a2d-4a68-8f8e-1e4b2d6f0a11",
+    "name": "Tenant User Updated",
+    "email": "tenant.updated@example.com",
+    "status": "pending",
+    "is_system_user": false,
+    "activation_token": "activation-token",
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:05:00Z"
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### GET /api/v1/tenant/{tenant_id}
+
+Recibe:
+
+- Path param: `tenant_id`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "uuid": "f4a7db71-9fd5-47f3-bf7c-9b0f6f8d6f20",
+    "name": "Acme Corp",
+    "email": "admin@acme.com",
+    "status": 0,
+    "is_individual": true,
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:00:00Z"
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### PATCH /api/v1/tenant/
+
+Recibe:
+
+- Header requerido: `tenant_id`
+
+```json
+{
+  "name": "Acme Corp Updated",
+  "email": "new-admin@acme.com",
+  "is_individual": false
+}
+```
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "uuid": "f4a7db71-9fd5-47f3-bf7c-9b0f6f8d6f20",
+    "name": "Acme Corp Updated",
+    "email": "new-admin@acme.com",
+    "status": 0,
+    "is_individual": false,
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:05:00Z"
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+## Roles
+
+### POST /api/v1/roles/
+
+Recibe:
+
+```json
+{
+  "name": "admin"
+}
+```
+
+Retorna `201`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "admin",
+    "display_name": "Admin",
+    "description": null,
+    "is_system_role": false,
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:00:00Z"
+  },
+  "message": "success",
+  "status": 201
+}
+```
+
+### GET /api/v1/roles/
+
+Recibe:
+
+- Query params opcionales: `page`, `page_size`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "rows": [
+      {
+        "id": 1,
+        "name": "admin",
+        "display_name": "Admin",
+        "description": null,
+        "is_system_role": false,
+        "created_at": "2026-06-06T12:00:00Z",
+        "updated_at": "2026-06-06T12:00:00Z"
+      }
+    ],
+    "page": 1,
+    "page_size": 20,
+    "total_pages": 1,
+    "total_rows": 1
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### GET /api/v1/roles/{role_id}
+
+Recibe:
+
+- Path param: `role_id`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "admin",
+    "display_name": "Admin",
+    "description": null,
+    "is_system_role": false,
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:00:00Z"
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### PUT /api/v1/roles/{role_id}
+
+Recibe:
+
+```json
+{
+  "name": "manager"
+}
+```
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "manager",
+    "display_name": "Manager",
+    "description": null,
+    "is_system_role": false,
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:05:00Z"
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### DELETE /api/v1/roles/{role_id}
+
+Recibe:
+
+- Path param: `role_id`
+
+Retorna:
+
+- `204 No Content`
+- Sin body
+
+### POST /api/v1/roles/assign_permissions
+
+Recibe:
+
+```json
+{
+  "role": "admin",
+  "permissions": ["users_read", "users_write"]
+}
+```
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "admin",
+    "display_name": "Admin",
+    "description": null,
+    "is_system_role": false,
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:05:00Z"
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+## Modules
+
+### POST /api/v1/modules/
+
+Recibe:
+
+```json
+{
+  "display_name": "Billing"
+}
+```
+
+Retorna `201`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "billing",
+    "display_name": "Billing",
+    "description": null,
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:00:00Z"
+  },
+  "message": "success",
+  "status": 201
+}
+```
+
+### GET /api/v1/modules/
+
+Recibe:
+
+- Query params opcionales: `page`, `page_size`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "rows": [
+      {
+        "id": 1,
+        "name": "billing",
+        "display_name": "Billing",
+        "description": null,
+        "created_at": "2026-06-06T12:00:00Z",
+        "updated_at": "2026-06-06T12:00:00Z"
+      }
+    ],
+    "page": 1,
+    "page_size": 20,
+    "total_pages": 1,
+    "total_rows": 1
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### GET /api/v1/modules/search
+
+Recibe:
+
+- Query params requeridos: `q`
+- Query params opcionales: `page`, `page_size`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "rows": [],
+    "page": 1,
+    "page_size": 20,
+    "total_pages": 0,
+    "total_rows": 0
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### GET /api/v1/modules/{module_id}
+
+Recibe:
+
+- Path param: `module_id`
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "billing",
+    "display_name": "Billing",
+    "description": null,
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:00:00Z"
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### PUT /api/v1/modules/{module_id}
+
+Recibe:
+
+```json
+{
+  "display_name": "Billing Pro"
+}
+```
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "id": 1,
+    "name": "billing",
+    "display_name": "Billing Pro",
+    "description": null,
+    "created_at": "2026-06-06T12:00:00Z",
+    "updated_at": "2026-06-06T12:05:00Z"
+  },
+  "message": "success",
+  "status": 200
+}
+```
+
+### DELETE /api/v1/modules/{module_id}
+
+Recibe:
+
+- Path param: `module_id`
+
+Retorna:
+
+- `204 No Content`
+- Sin body
+
+## Notas de estructura de respuesta
+
+Los esquemas de salida utilizados por el API son:
+
+- `UserResponse` y `UserPaginatedResponse`
+- `TenantResponse` y `TenantPaginatedResponse`
+- `RoleResponse` y `RolePaginatedResponse`
+- `ModuleResponse` y `ModulePaginatedResponse`
+
+En todos los casos paginados, `data` contiene:
+
+```json
+{
+  "rows": [],
+  "page": 1,
+  "page_size": 20,
+  "total_pages": 0,
+  "total_rows": 0
+}
+```

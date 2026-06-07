@@ -280,6 +280,7 @@ class Permission(Base, TimestampMixin):
     )
     module: Mapped[Modules] = relationship("Modules", back_populates="permissions")
 
+
 role_permissions = sa.Table(
     "role_permissions",
     Base.metadata,

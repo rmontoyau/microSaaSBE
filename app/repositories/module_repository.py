@@ -33,8 +33,8 @@ class ModuleRepository:
         ).scalars().all()
         return list(modules), total
 
-    def create(self, name: str, display_name: str) -> Modules:
-        module = Modules(name=name, display_name=display_name)
+    def create(self, name: str, display_name: str, description: str | None = None) -> Modules:
+        module = Modules(name=name, display_name=display_name, description=description)
         self.session.add(module)
         self.session.flush()
         return module
@@ -55,6 +55,7 @@ class ModuleRepository:
         if module is None:
             return None
         module.display_name = data.display_name
+        module.description = data.description
         self.session.flush()
         return module
 

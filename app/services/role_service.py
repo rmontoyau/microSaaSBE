@@ -9,10 +9,12 @@ from ..repositories.role_repository import RoleRepository
 from ..schemas.role_schema import (
     AssignPermissionsRequest,
     RoleCreate,
-    RolePaginatedResponse,
+    RolePaginatedResponse,    
     RoleResponse,
+    RoleSave,
     RoleUpdate,
 )
+from ..utils.utils import to_snake_case
 
 logger = logging.getLogger(__name__)
 
@@ -34,10 +36,13 @@ class RoleService:
         """
         session: Session = SessionLocal()
         role_repo = RoleRepository(session)
+        name = to_snake_case(data.display_name)
+
         try:
-            if role_repo.get_by_name(data.name):
-                raise RoleAlreadyExistsException(f"Rol '{data.name}' ya existe")
-            role = role_repo.create(data)
+            if role_repo.get_by_name(name):
+                raise RoleAlreadyExistsException(f"Rol '{name}' ya existe")
+            role_save = RoleSave(**data.model_dump(), name=name)
+            role = role_repo.create(role_save)
             session.commit()
             return RoleResponse.model_validate(role)
         except RoleAlreadyExistsException:
@@ -158,11 +163,40 @@ class RoleService:
             role.permissions = permissions
             session.flush()
             session.commit()
-            return RoleResponse.model_validate(role)
+            return RoleResponse(
+                id=role.id,
+                name=role.name,
+                display_name=role.display_name,
+                description=role.description,
+                permissions=[perm.name for perm in role.permissions]
+            )
         except RoleNotFoundException:
             raise
         except Exception:
             session.rollback()
             raise
+        finally:
+            session.close()
+
+    def get_roles_with_permissions(self, role_name: str, page:int, page_size:int) -> RolePaginatedResponse:
+        session: Session = SessionLocal()
+        role_repo = RoleRepository(session)
+        try:
+            roles, total = role_repo.get_roles_with_permissions(role_name, page, page_size)
+            result = [RoleResponse(
+                id=role.id,
+                display_name=role.display_name,
+                name=role.name,
+                description=role.description,
+                permissions=[perm.name for perm in role.permissions]
+            ) for role in roles]
+        
+            return RolePaginatedResponse(
+                rows=result,
+                page=page,
+                page_size=page_size,
+                total_pages=(total + page_size - 1) // page_size,
+                total_rows=total
+            )
         finally:
             session.close()

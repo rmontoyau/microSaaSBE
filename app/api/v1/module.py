@@ -23,7 +23,7 @@ def create_module():
         return jsonify({"data": result.model_dump(), "message": "success", "status": 201}), 201
     except Exception as e:
         logger.exception(e, exc_info=True)
-        raise
+        return jsonify({"data": None, "message": str(e), "status": 400}), 400
 
 
 @module_bp.route("/", methods=["GET"])
@@ -35,7 +35,7 @@ def list_modules():
         return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
     except Exception as e:
         logger.exception(e, exc_info=True)
-        raise
+        return jsonify({"data": None, "message": str(e), "status": 400}), 400
 
 
 @module_bp.route("/search", methods=["GET"])

@@ -72,7 +72,7 @@ def delete_role(role_id: int):
         raise
 
 
-@role_bp.route("/assign_permissions", methods=["POST"])
+@role_bp.route("/permissions", methods=["POST"])
 def assign_permissions():
     try:
         body = request.get_json(silent=True)
@@ -81,6 +81,18 @@ def assign_permissions():
         data = AssignPermissionsRequest(**body)
         result = role_service.assign_permissions(data)
         return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
+    except Exception as e:
+        logger.exception(e, exc_info=True)
+        raise
+
+@role_bp.route("/permissions", methods=["GET"])
+def get_role_permissions():
+    try:
+        q = request.args.get("q", "").strip()
+        page = int(request.args.get("page", 1))
+        page_size = int(request.args.get("page_size", 20))
+        get_roles_with_permissions = role_service.get_roles_with_permissions(q, page, page_size)
+        return jsonify({"data": get_roles_with_permissions.model_dump(), "message": "success", "status": 200}), 200
     except Exception as e:
         logger.exception(e, exc_info=True)
         raise

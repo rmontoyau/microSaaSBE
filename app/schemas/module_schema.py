@@ -5,10 +5,13 @@ from pydantic import BaseModel, ConfigDict
 
 class ModuleCreate(BaseModel):
     display_name: str
+    description: str | None
 
 
 class ModuleUpdate(BaseModel):
     display_name: str
+    description: str | None
+    
 
 
 class ModuleResponse(BaseModel):

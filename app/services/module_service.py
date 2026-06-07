@@ -8,15 +8,8 @@ from ..exceptions.module_exceptions import ModuleAlreadyExistsException, ModuleN
 from ..models.db import SessionLocal
 from ..repositories.module_repository import ModuleRepository
 from ..schemas.module_schema import ModuleCreate, ModulePaginatedResponse, ModuleResponse, ModuleUpdate
-
+from ..utils.utils import to_snake_case
 logger = logging.getLogger(__name__)
-
-
-def _to_module_name(display_name: str) -> str:
-    """Convierte display_name a name: elimina tildes, pasa a minúsculas y reemplaza espacios por _."""
-    normalized = unicodedata.normalize("NFD", display_name)
-    without_accents = "".join(c for c in normalized if unicodedata.category(c) != "Mn")
-    return without_accents.lower().replace(" ", "_")
 
 
 class ModuleService:
@@ -37,12 +30,12 @@ class ModuleService:
         session: Session = SessionLocal()
         module_repo = ModuleRepository(session)
         try:
-            name = _to_module_name(data.display_name)
+            name = to_snake_case(data.display_name)
             if module_repo.get_by_name(name):
                 raise ModuleAlreadyExistsException(
                     f"Módulo con nombre '{name}' ya existe"
                 )
-            module = module_repo.create(name, data.display_name)
+            module = module_repo.create(name, data.display_name, data.description)
             module_repo.create_module_permissions(module.id, module.name)
             session.commit()
             return ModuleResponse.model_validate(module)
