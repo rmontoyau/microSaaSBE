@@ -81,7 +81,7 @@ class Tenant(Base, TimestampMixin):
         "TenantUsage",
         back_populates="tenant",
     )
-    subscription: Mapped[list[Subscription]] = relationship(
+    subscriptions: Mapped[list[Subscription]] = relationship(
         "Subscription",
         back_populates="tenant"
     )
@@ -225,24 +225,16 @@ class Subscription(Base, TimestampMixin):
     __tablename__ = "subscriptions"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id"), nullable=False, unique=True)
-    status: Mapped[int] = mapped_column(Integer, nullable=False)  # Usar TenantStates enum
-    billing_provider: Mapped[str] = mapped_column(String(50), nullable=False)
-    provider_subscription_id: Mapped[str] = mapped_column(String(255), nullable=False)
-    trial_start_date: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    trial_end_date: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    current_period_start_date: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    current_period_end_date: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id"), nullable=False)
+    status: Mapped[str] = mapped_column(String(50), nullable=False) # Usar SubscriptionStatus enum
+    plan_id: Mapped[int | None] = mapped_column(ForeignKey("plans.id"), nullable=True)
+    is_trial: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     start_date: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     end_date: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     cancel_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
-    tenant: Mapped[Tenant] = relationship("Tenant", back_populates="subscription")
-    plans: Mapped[list[Plan]] = relationship(
-        "Plan",
-        secondary="plan_subscriptions",
-        back_populates="subscriptions",
-    )
+    tenant: Mapped[Tenant] = relationship("Tenant", back_populates="subscriptions")
+    plan: Mapped[Plan | None] = relationship("Plan", back_populates="subscriptions")
 
 
 class Role(Base, TimestampMixin):
@@ -308,18 +300,9 @@ class Plan(Base, TimestampMixin):
 
     subscriptions: Mapped[list[Subscription]] = relationship(
         "Subscription",
-        secondary="plan_subscriptions",
-        back_populates="plans",
+        back_populates="plan",
     )
     limits: Mapped[list[PlanLimits]] = relationship("PlanLimits", back_populates="plan")
-
-plan_subscriptions = sa.Table(
-    "plan_subscriptions",
-    Base.metadata,  
-    sa.Column("plan_id", Integer, ForeignKey("plans.id"), primary_key=True),
-    sa.Column("subscription_id", Integer, ForeignKey("subscriptions.id"), primary_key=True),
-)
-
 
 
 class PlanLimits(Base, TimestampMixin):
