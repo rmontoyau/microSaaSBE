@@ -1,0 +1,99 @@
+Utiliza el archivo seed_data.py
+generame el codigo para generar la siguiente información y almacenarla en base de datos
+
+Utilizando module services, creame los siguientes modulos
+Modulos
+- System User
+- System Tenant
+- System Roles
+- System Modules
+- System Roles
+- System Plan
+- Tenat Users
+- Tenant Config
+- Tenant Settings
+- Tenant Billing
+- Tenant Domains
+
+
+Utilizando Role Services Genera los siguientes roles:
+- display name: Super Admin, description: super administrador del sistema
+. display name: Super User, description: gestiona el sistema
+- display name: Tenant Owner, description: Usuario principal
+- display name: Tenant Admin, description: "Role utilizado para gestionar un tenant"
+- display name: Tenant User, description: usuario general del tenant
+- display name: Tenant Viewer, description: usuario general del tenant
+
+Utilizando Plan service generame los siguientes planes
+    Trial:
+        - name: Trial
+        - description: plan inicial para probrar el sistema
+        - price: 0,0
+        - currency: USD
+        - billing_cycle: weekly
+        - Limites:[
+            {limit_key: users,limit_value: 1,limit_period: forever },
+            {limit_key: domains, limit_value: 1, limit_period: forever },
+            {limit_key: requests_per_minute, limit_value: 100, limit_period: minutely },
+            {limit_key: api_requests_daily, limit_value: 1000, limit_period: daily },
+            {limit_key: chat_bots, limit_value: 1, limit_period: forever },
+            {limit_key: whatsapp_bots, limit_value: 0, limit_period: forever },
+        ]
+             
+    Personal:
+        - name: Starter
+        - description: Plan basico para pequeñas empresas
+        - price: 15,99
+        - currency: USD
+        - billing_cycle: weekly   
+        - Limites:[
+            {limit_key: users,limit_value: 1,limit_period: forever },
+            {limit_key: domains, limit_value: 1, limit_period: forever },
+            {limit_key: requests_per_minute, limit_value: 100, limit_period: minutely },
+            {limit_key: api_requests_daily, limit_value: 10000, limit_period: daily },
+            {limit_key: chat_bots, limit_value: 1, limit_period: forever },
+            {limit_key: whatsapp_bots, limit_value: 1, limit_period: forever },
+        ]     
+    Starter:
+        - name: Starter
+        - description: Plan basico para pequeñas empresas
+        - price: 39,99
+        - currency: USD
+        - billing_cycle: weekly
+        - Limites:[
+            {limit_key: users,limit_value: 5,limit_period: forever },
+            {limit_key: domains, limit_value: 2, limit_period: forever },
+            {limit_key: requests_per_minute, limit_value: 100, limit_period: minutely },
+            {limit_key: api_requests_daily, limit_value: 10000, limit_period: daily },
+            {limit_key: chat_bots, limit_value: 2, limit_period: forever },
+            {limit_key: whatsapp_bots, limit_value: 2, limit_period: forever },
+        ]
+    Business:
+        - name: Starter
+        - description: Plan basico para pequeñas empresas
+        - price: 59,99
+        - currency: USD
+        - billing_cycle: weekly
+        - Limites:[
+            {limit_key: users,limit_value: 10,limit_period: forever },
+            {limit_key: domains, limit_value: 5, limit_period: forever },
+            {limit_key: requests_per_minute, limit_value: 100, limit_period: minutely },
+            {limit_key: api_requests_daily, limit_value: 10000, limit_period: daily },
+            {limit_key: chat_bots, limit_value: 5, limit_period: forever },
+            {limit_key: whatsapp_bots, limit_value: 5, limit_period: forever },
+        ]
+    Pro:
+        - name: Pro
+        - description: Plan basico para pequeñas empresas
+        - price: 99,99
+        - currency: USD
+        - billing_cycle: weekly
+        - Limites:[
+            {limit_key: users,limit_value: 20,limit_period: forever },
+            {limit_key: domains, limit_value: 10, limit_period: forever },
+            {limit_key: requests_per_minute, limit_value: 100, limit_period: minutely },
+            {limit_key: api_requests_daily, limit_value: 10000, limit_period: daily },
+            {limit_key: chat_bots, limit_value: 10, limit_period: forever },
+            {limit_key: whatsapp_bots, limit_value: 10, limit_period: forever },
+        ]
+    
