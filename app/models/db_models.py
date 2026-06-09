@@ -60,6 +60,7 @@ class Tenant(Base, TimestampMixin):
     name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     status:  Mapped[str | None] = mapped_column(String(15), nullable=True)
+    activation_token: Mapped[str | None] = mapped_column(String(255), nullable=True, unique=True)
     users: Mapped[list[User]|None] = relationship(
         "User",
         secondary="tenant_users",
@@ -296,7 +297,8 @@ class Plan(Base, TimestampMixin):
     price: Mapped[float] = mapped_column(Float, nullable=False)
     currency: Mapped[str] = mapped_column(String(10), nullable=False)
     billing_cycle: Mapped[str] = mapped_column(String(20), nullable=False)
-    status: Mapped[str] = mapped_column(String(20), nullable=False)  
+    tier: Mapped[str] = mapped_column(String(20), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False)
 
     subscriptions: Mapped[list[Subscription]] = relationship(
         "Subscription",
