@@ -13,7 +13,7 @@ def generate_activation_token(user_email: str, user_name: str) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()
 
 def to_snake_case(display_name: str) -> str:
-    """Convierte display_name a name: elimina tildes, pasa a minúsculas y reemplaza espacios por _."""
+    """Convert display_name to name: remove accents, lowercase it, and replace spaces with _."""
     normalized = unicodedata.normalize("NFD", display_name)
     without_accents = "".join(c for c in normalized if unicodedata.category(c) != "Mn")
     return without_accents.lower().replace(" ", "_")

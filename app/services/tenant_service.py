@@ -28,18 +28,18 @@ class TenantService:
 
     def create(self, data: TenantWithOwnerCreate) -> TenantResponse:
         """
-        Crea un tenant y su usuario owner en una única transacción.
+        Create a tenant and its owner user in a single transaction.
 
         Args:
-            data: Schema validado con datos del tenant y del usuario owner.
+            data: Validated schema with tenant and owner user data.
 
         Returns:
-            TenantResponse con el tenant creado.
+            TenantResponse with the created tenant.
 
         Raises:
-            TenantAlreadyExistsException: Si ya existe un tenant con el email o nombre indicado.
-            UserAlreadyExistsException: Si ya existe un usuario con el email del owner.
-            TenantCreationException: Si falla la escritura en base de datos.
+            TenantAlreadyExistsException: If a tenant with the given email or name already exists.
+            UserAlreadyExistsException: If a user with the owner email already exists.
+            TenantCreationException: If the database write fails.
         """
         session: Session = SessionLocal()
         tenant_repo = TenantRepository(session)
@@ -96,20 +96,20 @@ class TenantService:
     
     def create_tenant_user(self, data: UserCreate, tenant_id: int) -> UserResponse:
         """
-        Crea un usuario para un tenant existente.
+        Create a user for an existing tenant.
 
         Args:
-            data: Schema validado con datos del usuario.
-            tenant_id: ID del tenant al que se asociará el usuario.
+            data: Validated schema with user data.
+            tenant_id: ID of the tenant to associate the user with.
 
 
         Returns:
-            TenantResponse con el tenant creado.
+            TenantResponse with the tenant.
 
         Raises:
-            TenantAlreadyExistsException: Si ya existe un tenant con el email o nombre indicado.
-            UserAlreadyExistsException: Si ya existe un usuario con el email del owner.
-            TenantCreationException: Si falla la escritura en base de datos.
+            UserAlreadyExistsException: If a user with that email already exists.
+            TenantNotFoundException: If the tenant does not exist.
+            TenantCreationException: If the database write fails.
         """
         session: Session = SessionLocal()
         tenant_repo = TenantRepository(session)
@@ -181,18 +181,18 @@ class TenantService:
 
     def update(self, tenant_id: int, data: TenantUpdate) -> TenantResponse:
         """
-        Actualiza los campos no-nulos del tenant.
+        Update non-null tenant fields.
 
         Args:
-            tenant_id: Identificador del tenant a actualizar.
-            data: Schema con los campos a modificar (solo los no-None se aplican).
+            tenant_id: Identifier of the tenant to update.
+            data: Schema with fields to modify (only non-None values are applied).
 
         Returns:
-            TenantResponse con el tenant actualizado.
+            TenantResponse with the updated tenant.
 
         Raises:
-            TenantNotFoundException: Si el tenant no existe.
-            TenantAlreadyExistsException: Si el nuevo email o nombre ya pertenece a otro tenant.
+            TenantNotFoundException: If the tenant does not exist.
+            TenantAlreadyExistsException: If the new email or name already belongs to another tenant.
         """
         session: Session = SessionLocal()
         tenant_repo = TenantRepository(session)

@@ -1,15 +1,15 @@
 """
 Engine, session factory and helpers.
 
-Variables de entorno requeridas:
+Required environment variables:
 
-    DB_HOST      – hostname del servidor MySQL       (default: localhost)
-    DB_PORT      – puerto                            (default: 3306)
-    DB_NAME      – nombre de la base de datos        (default: micro_saas)
-    DB_USER      – usuario                           (default: root)
-    DB_PASSWORD  – contraseña                        (requerida)
+    DB_HOST      - MySQL server hostname             (default: localhost)
+    DB_PORT      - MySQL port                        (default: 3306)
+    DB_NAME      - Database name                     (default: micro_saas)
+    DB_USER      - Database user                     (default: root)
+    DB_PASSWORD  - Database password                 (required)
 
-También se puede pasar DATABASE_URL completa para sobreescribir todo lo anterior:
+You can also provide DATABASE_URL to override all variables above:
 
     DATABASE_URL=mysql+mysqlconnector://user:password@host:port/dbname
 """
@@ -24,10 +24,10 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from .db_models import Base
 
-load_dotenv()  # Carga variables de entorno desde .env
+load_dotenv()  # Load environment variables from .env
 # ---------------------------------------------------------------------------
-# Construcción de la URL a partir de variables de entorno individuales.
-# Si DATABASE_URL ya está definida se usa directamente.
+# Build DATABASE_URL from individual environment variables.
+# If DATABASE_URL is already defined, use it directly.
 # ---------------------------------------------------------------------------
 def _build_database_url() -> str:
     if url := os.getenv("DATABASE_URL"):
@@ -41,7 +41,7 @@ def _build_database_url() -> str:
 
     if not password:
         raise EnvironmentError(
-            "La variable de entorno DB_PASSWORD es requerida y no está definida."
+            "Environment variable DB_PASSWORD is required and not set."
         )
 
     return (
@@ -55,7 +55,7 @@ DATABASE_URL: str = _build_database_url()
 engine = create_engine(
     DATABASE_URL,
     echo=False,
-    pool_pre_ping=True,   # verifica que la conexión sigue viva antes de usarla
+    pool_pre_ping=True,   # verify the connection is alive before using it
     pool_recycle=3600,
 )
 
@@ -63,16 +63,16 @@ SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 
 def init_db() -> None:
-    """Crea todas las tablas en la base de datos (idempotente)."""
-    # Importa los modelos para que Base.metadata los registre antes de
-    # llamar a create_all.
+    """Create all database tables (idempotent)."""
+    # Import models so Base.metadata registers them before
+    # calling create_all.
     from . import db_models  # noqa: F401
     Base.metadata.create_all(bind=engine)
 
 
 @contextmanager
 def get_session() -> Generator[Session, None, None]:
-    """Context manager que entrega una sesión con commit / rollback automático."""
+    """Context manager that provides a session with automatic commit/rollback."""
     session: Session = SessionLocal()
     try:
         yield session

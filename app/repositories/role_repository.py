@@ -67,7 +67,7 @@ class RoleRepository:
         return True
 
     def get_permissions_by_names(self, names: list[str]) -> list[Permission]:
-        """Retorna los permisos que existen en BD con los nombres dados. Ignora los que no existen."""
+        """Return permissions that exist in the DB for the given names. Ignore unknown names."""
         if not names:
             return []
         condition =select(Permission).where(Permission.name.in_(names))

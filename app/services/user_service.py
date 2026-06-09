@@ -26,17 +26,17 @@ class UserService:
 
     def create_system_user(self, data: UserCreate) -> UserResponse:
         """
-        Crea un usuario de sistema (is_system_user=True).
+        Create a system user (is_system_user=True).
 
         Args:
-            data: Schema validado con nombre y email del usuario.
+            data: Validated schema with user name and email.
 
         Returns:
-            UserResponse con el usuario creado.
+            UserResponse with the created user.
 
         Raises:
-            UserAlreadyExistsException: Si ya existe un usuario con ese email.
-            UserCreationException: Si falla la escritura en base de datos.
+            UserAlreadyExistsException: If a user with that email already exists.
+            UserCreationException: If the database write fails.
         """
         session: Session = SessionLocal()
         user_repo = UserRepository(session)
@@ -115,20 +115,20 @@ class UserService:
         tenant_id: int | None = None,
     ) -> UserResponse:
         """
-        Actualiza los campos no-nulos del usuario.
+        Update non-null user fields.
 
         Args:
-            user_id: Identificador del usuario a actualizar.
-            data: Schema con los campos a modificar.
-            tenant_id: Si se provee, verifica que el usuario pertenezca a ese tenant.
+            user_id: Identifier of the user to update.
+            data: Schema with fields to modify.
+            tenant_id: If provided, verify that the user belongs to that tenant.
 
         Returns:
-            UserResponse con el usuario actualizado.
+            UserResponse with the updated user.
 
         Raises:
-            UserNotFoundException: Si el usuario no existe.
-            ForbiddenResourceException: Si el usuario no pertenece al tenant indicado.
-            UserAlreadyExistsException: Si el nuevo email ya pertenece a otro usuario.
+            UserNotFoundException: If the user does not exist.
+            ForbiddenResourceException: If the user does not belong to the provided tenant.
+            UserAlreadyExistsException: If the new email already belongs to another user.
         """
         session: Session = SessionLocal()
         user_repo = UserRepository(session)

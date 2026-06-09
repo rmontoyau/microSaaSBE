@@ -28,14 +28,14 @@ class PlanLimitRepository:
 
     def upsert_limits(self, plan_id: int, limits: list[dict]) -> list[PlanLimits]:
         """
-        Inserta o actualiza límites para un plan. No elimina los existentes no mencionados.
+        Insert or update limits for a plan. Existing limits not referenced are not deleted.
 
         Args:
-            plan_id: ID del plan.
-            limits: Lista de dicts con claves limit_key, limit_value, period.
+            plan_id: Plan ID.
+            limits: List of dicts with keys limit_key, limit_value, and period.
 
         Returns:
-            Lista completa de límites del plan tras el upsert.
+            Full list of plan limits after the upsert.
         """
         for item in limits:
             existing = self.get_by_plan_and_key(plan_id, item["limit_key"])

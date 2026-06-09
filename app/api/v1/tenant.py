@@ -16,7 +16,7 @@ user_service = UserService()
 
 
 def _get_tenant_id_from_header() -> int:
-    """Lee y valida el header tenant_id. Lanza InvalidBodyException si falta o no es int."""
+    """Read and validate tenant_id header. Raise InvalidBodyException if missing or not an int."""
     raw = request.headers.get("tenant_id")
 
     if raw is None or not str(raw).strip():

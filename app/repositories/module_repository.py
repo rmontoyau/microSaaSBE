@@ -40,7 +40,7 @@ class ModuleRepository:
         return module
 
     def create_module_permissions(self, module_id: int, module_name: str) -> list[Permission]:
-        """Crea los 4 permisos estándar (read, create, update, delete) para un módulo."""
+        """Create the 4 standard permissions (read, create, update, delete) for a module."""
         actions = ["read", "create", "update", "delete"]
         permissions = []
         for action in actions:

@@ -23,16 +23,16 @@ class RoleService:
 
     def create(self, data: RoleCreate) -> RoleResponse:
         """
-        Crea un nuevo rol.
+        Create a new role.
 
         Args:
-            data: Schema con el nombre del rol.
+            data: Schema with the role name.
 
         Returns:
-            RoleResponse con el rol creado.
+            RoleResponse with the created role.
 
         Raises:
-            RoleAlreadyExistsException: Si ya existe un rol con ese nombre.
+            RoleAlreadyExistsException: If a role with that name already exists.
         """
         session: Session = SessionLocal()
         role_repo = RoleRepository(session)
@@ -82,18 +82,18 @@ class RoleService:
 
     def update(self, role_id: int, data: RoleUpdate) -> RoleResponse:
         """
-        Actualiza el nombre del rol.
+        Update the role name.
 
         Args:
-            role_id: ID del rol a actualizar.
-            data: Schema con el nuevo nombre.
+            role_id: ID of the role to update.
+            data: Schema with the new name.
 
         Returns:
-            RoleResponse con el rol actualizado.
+            RoleResponse with the updated role.
 
         Raises:
-            RoleNotFoundException: Si el rol no existe.
-            RoleAlreadyExistsException: Si el nuevo nombre ya está en uso.
+            RoleNotFoundException: If the role does not exist.
+            RoleAlreadyExistsException: If the new name is already in use.
         """
         session: Session = SessionLocal()
         role_repo = RoleRepository(session)
@@ -116,13 +116,13 @@ class RoleService:
 
     def delete(self, role_id: int) -> None:
         """
-        Elimina un rol por ID.
+        Delete a role by ID.
 
         Args:
-            role_id: ID del rol a eliminar.
+            role_id: ID of the role to delete.
 
         Raises:
-            RoleNotFoundException: Si el rol no existe.
+            RoleNotFoundException: If the role does not exist.
         """
         session: Session = SessionLocal()
         role_repo = RoleRepository(session)
@@ -141,17 +141,17 @@ class RoleService:
 
     def assign_permissions(self, data: AssignPermissionsRequest) -> RoleResponse:
         """
-        Reemplaza completamente los permisos del rol con los permisos indicados.
-        Los permisos de la lista que no existan en BD se ignoran silenciosamente.
+        Fully replace role permissions with the provided permission list.
+        Permissions that do not exist in the DB are silently ignored.
 
         Args:
-            data: Schema con el nombre del rol y la lista de nombres de permisos.
+            data: Schema with the role name and a list of permission names.
 
         Returns:
-            RoleResponse con el rol actualizado.
+            RoleResponse with the updated role.
 
         Raises:
-            RoleNotFoundException: Si el rol indicado no existe.
+            RoleNotFoundException: If the specified role does not exist.
         """
         session: Session = SessionLocal()
         role_repo = RoleRepository(session)

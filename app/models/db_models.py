@@ -120,7 +120,7 @@ class TenantUsage(Base, TimestampMixin):
     usage_value: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     usage_date: Mapped[date] = mapped_column(Date, nullable=False)
  
-    # Control de alertas — evita enviar la misma alerta múltiples veces en el mismo período
+    # Alert tracking: avoid sending the same alert multiple times in the same period
     alerted_80_percent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     alerted_limit_reached_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
  

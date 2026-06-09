@@ -13,7 +13,7 @@ class Base(DeclarativeBase):
 
 
 # ---------------------------------------------------------------------------
-# Enums — fuente única de verdad para todos los keys de string
+# Enums - single source of truth for all string keys
 # ---------------------------------------------------------------------------
 
 class UserStatus(str, PyEnum):
@@ -69,8 +69,8 @@ class LimitPeriod(str, PyEnum):
 
 class ResourceKey(str, PyEnum):
     """
-    Fuente única de verdad para los recursos medibles.
-    Usar en PlanLimits.limit_key y TenantUsage.resource.
+    Single source of truth for measurable resources.
+    Used in PlanLimits.limit_key and TenantUsage.resource.
     """
     USERS = "users"
     API_REQUESTS_DAILY = "api_requests_daily"
@@ -81,7 +81,7 @@ class ResourceKey(str, PyEnum):
 
 
 class TenantRoleType(str, PyEnum):
-    """Roles dentro de un tenant. Independiente de los roles globales del sistema."""
+    """Roles within a tenant, independent of global system roles."""
     OWNER = "owner"
     ADMIN = "admin"
     MEMBER = "member"
@@ -133,13 +133,13 @@ class User(Base, TimestampMixin):
     is_system_user: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     last_login: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
-    # Relación a tenants via TenantUser (no secondary simple, ahora es modelo completo)
+    # Relation to tenants via TenantUser (not a simple secondary table anymore).
     tenant_memberships: Mapped[list[TenantUser]] = relationship(
         "TenantUser",
         back_populates="user",
     )
 
-    # Roles globales del sistema (ej: superadmin)
+    # Global system roles (e.g., superadmin).
     system_roles: Mapped[list[UserRole]] = relationship(
         "UserRole",
         back_populates="user",
@@ -187,7 +187,7 @@ class Tenant(Base, TimestampMixin):
     subscription: Mapped[Subscription | None] = relationship(
         "Subscription",
         back_populates="tenant",
-        uselist=False,  # CORREGIDO: un tenant tiene una sola suscripción activa
+        uselist=False,  # FIXED: a tenant has only one active subscription
     )
     branding: Mapped[TenantBranding | None] = relationship(
         "TenantBranding",
@@ -206,14 +206,14 @@ class Tenant(Base, TimestampMixin):
 
 
 # ---------------------------------------------------------------------------
-# TenantUser — CAMBIO: de tabla simple a modelo completo con rol dentro del tenant
+# TenantUser - CHANGE: from simple table to full model with tenant-specific role
 # ---------------------------------------------------------------------------
 
 class TenantUser(Base, TimestampMixin):
     """
-    Membresía de un usuario en un tenant.
-    Reemplaza la tabla de unión simple tenant_users.
-    Permite representar que un usuario es admin en tenant A y member en tenant B.
+    User membership within a tenant.
+    Replaces the simple tenant_users join table.
+    Allows representing a user as admin in tenant A and member in tenant B.
     """
     __tablename__ = "tenant_users"
     __table_args__ = (
@@ -228,8 +228,8 @@ class TenantUser(Base, TimestampMixin):
         nullable=False,
         default=TenantRoleType.MEMBER,
     )
-    # El owner es quien creó el tenant. Solo puede haber uno por tenant.
-    # Se usa para notificaciones de límites y billing.
+    # Owner is the user who created the tenant. Only one owner per tenant.
+    # Used for limit and billing notifications.
     is_owner: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     invited_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     joined_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
@@ -240,7 +240,7 @@ class TenantUser(Base, TimestampMixin):
 
 
 # ---------------------------------------------------------------------------
-# TenantUsage — CAMBIO: agrega control de alertas para evitar spam
+# TenantUsage - CHANGE: add alert tracking to avoid spam
 # ---------------------------------------------------------------------------
 
 class TenantUsage(Base, TimestampMixin):
@@ -258,7 +258,7 @@ class TenantUsage(Base, TimestampMixin):
     usage_value: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     usage_date: Mapped[date] = mapped_column(Date, nullable=False)
 
-    # Control de alertas — evita enviar la misma alerta múltiples veces en el mismo período
+    # Alert tracking: avoid sending the same alert multiple times in the same period
     alerted_80_percent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     alerted_limit_reached_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
@@ -311,7 +311,7 @@ class TenantApiKey(Base, TimestampMixin):
 
 
 # ---------------------------------------------------------------------------
-# TenantDomains — CORREGIDO: is_primary duplicado removido
+# TenantDomains - FIXED: duplicate is_primary removed
 # ---------------------------------------------------------------------------
 
 class TenantDomains(Base, TimestampMixin):
@@ -321,7 +321,7 @@ class TenantDomains(Base, TimestampMixin):
     tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id"), nullable=False)
     domain: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     status: Mapped[int] = mapped_column(Integer, nullable=False, default=DomainStatus.PENDING)
-    is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)  # CORREGIDO: solo una vez
+    is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)  # FIXED: defined once
     verification_token: Mapped[str | None] = mapped_column(String(255), nullable=True)
     verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
@@ -392,7 +392,7 @@ class TenantContactInfo(Base, TimestampMixin):
 
 
 # ---------------------------------------------------------------------------
-# Subscription — CORREGIDO: uselist=False en Tenant, un tenant = una suscripción activa
+# Subscription - FIXED: uselist=False in Tenant, one tenant = one active subscription
 # ---------------------------------------------------------------------------
 
 class Subscription(Base, TimestampMixin):
@@ -409,7 +409,7 @@ class Subscription(Base, TimestampMixin):
     current_period_end_date: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     start_date: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     end_date: Mapped[datetime] = mapped_column(DateTime, nullable=False)
-    # Fecha en que el cliente solicitó cancelar. El acceso sigue hasta end_date.
+    # Date when the customer requested cancellation. Access continues until end_date.
     cancel_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
@@ -418,12 +418,12 @@ class Subscription(Base, TimestampMixin):
         "Plan",
         secondary="plan_subscriptions",
         back_populates="subscriptions",
-        uselist=False,  # una suscripción tiene un plan activo
+        uselist=False,  # one subscription has one active plan
     )
 
 
 # ---------------------------------------------------------------------------
-# Roles y permisos (sistema global)
+# Roles and permissions (global system)
 # ---------------------------------------------------------------------------
 
 class Role(Base, TimestampMixin):
@@ -444,7 +444,7 @@ class Role(Base, TimestampMixin):
 
 
 class UserRole(Base):
-    """Roles globales del sistema para un usuario (ej: superadmin). No confundir con TenantUser.role."""
+    """Global system roles for a user (e.g., superadmin). Do not confuse with TenantUser.role."""
     __tablename__ = "user_roles"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -479,7 +479,7 @@ role_permissions = sa.Table(
 
 
 # ---------------------------------------------------------------------------
-# Planes y límites — CAMBIO: limit_key usa ResourceKey Enum
+# Plans and limits - CHANGE: limit_key uses ResourceKey Enum
 # ---------------------------------------------------------------------------
 
 class Plan(Base, TimestampMixin):
@@ -488,7 +488,7 @@ class Plan(Base, TimestampMixin):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    price: Mapped[int] = mapped_column(Integer, nullable=False)  # en centavos
+    price: Mapped[int] = mapped_column(Integer, nullable=False)  # in cents
     currency: Mapped[str] = mapped_column(String(10), nullable=False, default="USD")
     billing_cycle: Mapped[str] = mapped_column(
         Enum(BillingCycle, name="billing_cycle"),

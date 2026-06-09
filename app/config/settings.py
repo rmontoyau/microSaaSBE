@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from pydantic import BaseModel
 load_dotenv() 
 class Settings(BaseModel):
-    """Configuración de la aplicación, cargada desde variables de entorno."""
+    """Application settings loaded from environment variables."""
 
     APP_NAME: str = os.getenv("APP_NAME", "micro-saas-be")
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "dev")

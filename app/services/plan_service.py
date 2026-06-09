@@ -27,16 +27,16 @@ logger = logging.getLogger(__name__)
 class PlanService:
     def get_plan(self, plan_uuid: str) -> PlanResponse:
         """
-        Retorna un plan por uuid con sus límites.
+        Return a plan by UUID with its limits.
 
         Args:
-            plan_uuid: Identificador público del plan.
+            plan_uuid: Public identifier of the plan.
 
         Returns:
-            PlanResponse con el plan y sus límites.
+            PlanResponse with the plan and its limits.
 
         Raises:
-            PlanNotFoundException: Si no existe el plan.
+            PlanNotFoundException: If the plan does not exist.
         """
         session: Session = SessionLocal()
         try:
@@ -50,13 +50,13 @@ class PlanService:
 
     def list_plans(self, include_all: bool = False) -> list[PlanResponse]:
         """
-        Lista todos los planes. Por defecto solo los activos.
+        List all plans. By default, only active plans are returned.
 
         Args:
-            include_all: Si True, retorna todos los planes sin filtro de status.
+            include_all: If True, return all plans without status filtering.
 
         Returns:
-            Lista de PlanResponse.
+            List of PlanResponse.
         """
         session: Session = SessionLocal()
         try:
@@ -68,14 +68,14 @@ class PlanService:
 
     def search_plans(self, q: str, include_all: bool = False) -> list[PlanResponse]:
         """
-        Busca planes por coincidencia parcial en nombre y descripción.
+        Search plans by partial match on name and description.
 
         Args:
-            q: Texto de búsqueda.
-            include_all: Si True, incluye planes inactivos.
+            q: Search text.
+            include_all: If True, include inactive plans.
 
         Returns:
-            Lista de PlanResponse.
+            List of PlanResponse.
         """
         session: Session = SessionLocal()
         try:
@@ -87,16 +87,16 @@ class PlanService:
 
     def create_plan(self, data: PlanCreateRequest) -> PlanResponse:
         """
-        Crea un nuevo plan.
+        Create a new plan.
 
         Args:
-            data: Schema validado con los datos del plan.
+            data: Validated schema with plan data.
 
         Returns:
-            PlanResponse con el plan creado.
+            PlanResponse with the created plan.
 
         Raises:
-            PlanNameAlreadyExistsException: Si ya existe un plan con ese nombre.
+            PlanNameAlreadyExistsException: If a plan with that name already exists.
         """
         session: Session = SessionLocal()
         plan_repo = PlanRepository(session)
@@ -125,19 +125,19 @@ class PlanService:
 
     def update_plan(self, plan_uuid: str, data: PlanUpdateRequest) -> PlanResponse:
         """
-        Actualiza los campos presentes en el request. Ignora los campos None.
+        Update fields present in the request. Ignore fields set to None.
 
         Args:
-            plan_uuid: UUID del plan a actualizar.
-            data: Schema con los campos a actualizar.
+            plan_uuid: UUID of the plan to update.
+            data: Schema with fields to update.
 
         Returns:
-            PlanResponse con el plan actualizado.
+            PlanResponse with the updated plan.
 
         Raises:
-            PlanNotFoundException: Si no existe el plan.
-            PlanInactiveException: Si el plan está inactivo.
-            PlanNameAlreadyExistsException: Si el nuevo nombre ya está en uso por otro plan.
+            PlanNotFoundException: If the plan does not exist.
+            PlanInactiveException: If the plan is inactive.
+            PlanNameAlreadyExistsException: If the new name is already used by another plan.
         """
         session: Session = SessionLocal()
         plan_repo = PlanRepository(session)
@@ -165,17 +165,17 @@ class PlanService:
 
     def delete_plan(self, plan_uuid: str) -> PlanResponse:
         """
-        Soft delete: marca el plan como INACTIVE.
+        Soft delete: mark the plan as INACTIVE.
 
         Args:
-            plan_uuid: UUID del plan.
+            plan_uuid: Plan UUID.
 
         Returns:
-            PlanResponse con status actualizado a inactive.
+            PlanResponse with status updated to inactive.
 
         Raises:
-            PlanNotFoundException: Si no existe el plan.
-            PlanInactiveException: Si el plan ya está inactivo.
+            PlanNotFoundException: If the plan does not exist.
+            PlanInactiveException: If the plan is already inactive.
         """
         session: Session = SessionLocal()
         plan_repo = PlanRepository(session)
@@ -198,19 +198,19 @@ class PlanService:
 
     def assign_limits(self, data: AssignPlanLimitsRequest) -> PlanResponse:
         """
-        Asigna o actualiza límites a un plan. Deduplica por limit_key (último gana).
+        Assign or update limits for a plan. Deduplicate by limit_key (last one wins).
 
         Args:
-            data: Schema con plan_uuid y lista de límites.
+            data: Schema with plan_uuid and a list of limits.
 
         Returns:
-            PlanResponse con la lista de límites actualizada.
+            PlanResponse with the updated limits list.
 
         Raises:
-            PlanNotFoundException: Si no existe el plan.
-            PlanInactiveException: Si el plan está inactivo.
-            InvalidLimitKeyException: Si algún limit_key no es válido.
-            InvalidLimitPeriodException: Si algún limit_period no es válido.
+            PlanNotFoundException: If the plan does not exist.
+            PlanInactiveException: If the plan is inactive.
+            InvalidLimitKeyException: If any limit_key is invalid.
+            InvalidLimitPeriodException: If any limit_period is invalid.
         """
         session: Session = SessionLocal()
         plan_repo = PlanRepository(session)

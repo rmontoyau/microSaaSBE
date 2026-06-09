@@ -16,16 +16,16 @@ class ModuleService:
 
     def create(self, data: ModuleCreate) -> ModuleResponse:
         """
-        Crea un módulo y sus 4 permisos estándar en una única transacción.
+        Create a module and its 4 standard permissions in one transaction.
 
         Args:
-            data: Schema con display_name del módulo.
+            data: Schema with the module display_name.
 
         Returns:
-            ModuleResponse con el módulo creado.
+            ModuleResponse with the created module.
 
         Raises:
-            ModuleAlreadyExistsException: Si ya existe un módulo con el mismo name generado.
+            ModuleAlreadyExistsException: If a module with the generated name already exists.
         """
         session: Session = SessionLocal()
         module_repo = ModuleRepository(session)
@@ -76,17 +76,17 @@ class ModuleService:
 
     def update(self, module_id: int, data: ModuleUpdate) -> ModuleResponse:
         """
-        Actualiza el display_name del módulo.
+        Update the module display_name.
 
         Args:
-            module_id: ID del módulo a actualizar.
-            data: Schema con el nuevo display_name.
+            module_id: ID of the module to update.
+            data: Schema with the new display_name.
 
         Returns:
-            ModuleResponse con el módulo actualizado.
+            ModuleResponse with the updated module.
 
         Raises:
-            ModuleNotFoundException: Si el módulo no existe.
+            ModuleNotFoundException: If the module does not exist.
         """
         session: Session = SessionLocal()
         module_repo = ModuleRepository(session)
@@ -106,13 +106,13 @@ class ModuleService:
 
     def delete(self, module_id: int) -> None:
         """
-        Elimina un módulo por ID.
+        Delete a module by ID.
 
         Args:
-            module_id: ID del módulo a eliminar.
+            module_id: ID of the module to delete.
 
         Raises:
-            ModuleNotFoundException: Si el módulo no existe.
+            ModuleNotFoundException: If the module does not exist.
         """
         session: Session = SessionLocal()
         module_repo = ModuleRepository(session)

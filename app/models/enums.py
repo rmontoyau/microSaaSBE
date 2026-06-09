@@ -54,8 +54,8 @@ class LimitPeriod(str, PyEnum):
 
 class ResourceKey(str, PyEnum):
     """
-    Fuente única de verdad para los recursos medibles.
-    Usar en PlanLimits.limit_key y TenantUsage.resource.
+    Single source of truth for measurable resources.
+    Use in PlanLimits.limit_key and TenantUsage.resource.
     """
     USERS = "users"
     API_REQUESTS_DAILY = "api_requests_daily"
@@ -67,7 +67,7 @@ class ResourceKey(str, PyEnum):
  
  
 class TenantRoleType(str, PyEnum):
-    """Roles dentro de un tenant. Independiente de los roles globales del sistema."""
+    """Roles within a tenant, independent of global system roles."""
     OWNER = "owner"
     ADMIN = "admin"
     MEMBER = "member"
