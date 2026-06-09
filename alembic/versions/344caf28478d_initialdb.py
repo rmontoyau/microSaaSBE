@@ -1,8 +1,8 @@
-"""initial db
+"""initialDB
 
-Revision ID: 52a4e7c66bfe
+Revision ID: 344caf28478d
 Revises: 
-Create Date: 2026-06-04 18:52:32.325033
+Create Date: 2026-06-07 14:35:40.262588
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '52a4e7c66bfe'
+revision: str = '344caf28478d'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -46,16 +46,18 @@ def upgrade() -> None:
     )
     op.create_table('plans',
     sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('uuid', sa.String(length=36), nullable=False),
     sa.Column('name', sa.String(length=50), nullable=False),
     sa.Column('description', sa.Text(), nullable=True),
-    sa.Column('price', sa.Integer(), nullable=False),
+    sa.Column('price', sa.Float(), nullable=False),
     sa.Column('currency', sa.String(length=10), nullable=False),
     sa.Column('billing_cycle', sa.String(length=20), nullable=False),
-    sa.Column('status', sa.Integer(), nullable=False),
+    sa.Column('status', sa.String(length=20), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=False),
     sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('name')
+    sa.UniqueConstraint('name'),
+    sa.UniqueConstraint('uuid')
     )
     op.create_table('roles',
     sa.Column('id', sa.Integer(), nullable=False),
@@ -73,8 +75,7 @@ def upgrade() -> None:
     sa.Column('uuid', sa.String(length=36), nullable=False),
     sa.Column('name', sa.String(length=255), nullable=False),
     sa.Column('email', sa.String(length=255), nullable=False),
-    sa.Column('status', sa.Integer(), nullable=False),
-    sa.Column('is_individual', sa.Boolean(), nullable=False),
+    sa.Column('status', sa.String(length=15), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=False),
     sa.PrimaryKeyConstraint('id'),
@@ -87,12 +88,13 @@ def upgrade() -> None:
     sa.Column('uuid', sa.String(length=36), nullable=False),
     sa.Column('name', sa.String(length=255), nullable=False),
     sa.Column('email', sa.String(length=255), nullable=False),
-    sa.Column('status', sa.String(length=50), nullable=False),
+    sa.Column('status', sa.String(length=15), nullable=True),
     sa.Column('activation_token', sa.String(length=255), nullable=True),
     sa.Column('auth_provider', sa.String(length=50), nullable=True),
     sa.Column('auth_provider_user_id', sa.String(length=255), nullable=True),
     sa.Column('is_system_user', sa.Boolean(), nullable=False),
     sa.Column('last_login', sa.DateTime(), nullable=True),
+    sa.Column('is_owner', sa.Boolean(), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=False),
     sa.PrimaryKeyConstraint('id'),
@@ -102,9 +104,8 @@ def upgrade() -> None:
     )
     op.create_table('permissions',
     sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('name', sa.String(length=50), nullable=False),    
+    sa.Column('name', sa.String(length=50), nullable=False),
     sa.Column('module_id', sa.Integer(), nullable=False),
-    sa.Column('description', sa.Text(), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=False),
     sa.ForeignKeyConstraint(['module_id'], ['modules.id'], ),
@@ -114,14 +115,14 @@ def upgrade() -> None:
     op.create_table('plan_limits',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('plan_id', sa.Integer(), nullable=False),
-    sa.Column('resource', sa.String(length=50), nullable=True),
     sa.Column('limit_key', sa.String(length=50), nullable=False),
     sa.Column('limit_value', sa.Integer(), nullable=False),
     sa.Column('period', sa.String(length=20), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=False),
     sa.ForeignKeyConstraint(['plan_id'], ['plans.id'], ),
-    sa.PrimaryKeyConstraint('id')
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('plan_id', 'limit_key', name='uq_plan_limit_key')
     )
     op.create_table('subscriptions',
     sa.Column('id', sa.Integer(), nullable=False),
@@ -218,13 +219,16 @@ def upgrade() -> None:
     op.create_table('tenant_usage',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('tenant_id', sa.Integer(), nullable=False),
-    sa.Column('resource', sa.String(length=50), nullable=False),
+    sa.Column('resource', sa.String(length=50), nullable=True),
     sa.Column('usage_value', sa.Integer(), nullable=False),
     sa.Column('usage_date', sa.Date(), nullable=False),
+    sa.Column('alerted_80_percent_at', sa.DateTime(), nullable=True),
+    sa.Column('alerted_limit_reached_at', sa.DateTime(), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=False),
     sa.ForeignKeyConstraint(['tenant_id'], ['tenants.id'], ),
-    sa.PrimaryKeyConstraint('id')
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('tenant_id', 'resource', 'usage_date', name='uq_tenant_usage_resource_date')
     )
     op.create_table('tenant_users',
     sa.Column('tenant_id', sa.Integer(), nullable=False),
@@ -262,13 +266,14 @@ def upgrade() -> None:
     sa.Column('name', sa.String(length=255), nullable=False),
     sa.Column('key_prefix', sa.String(length=50), nullable=False),
     sa.Column('key_hash', sa.String(length=255), nullable=False),
-    sa.Column('status', sa.String(length=50), nullable=False),
+    sa.Column('status', sa.String(length=15), nullable=True),
     sa.Column('scopes', sa.String(length=255), nullable=False),
     sa.Column('created_by_user_id', sa.Integer(), nullable=False),
     sa.Column('last_used_at', sa.DateTime(), nullable=True),
     sa.Column('expires_at', sa.DateTime(), nullable=True),
-    sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('revoked_at', sa.DateTime(), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=False),
     sa.ForeignKeyConstraint(['created_by_user_id'], ['users.id'], ),
     sa.ForeignKeyConstraint(['domain_id'], ['tenant_domains.id'], ),
     sa.ForeignKeyConstraint(['tenant_id'], ['tenants.id'], ),

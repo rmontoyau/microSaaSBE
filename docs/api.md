@@ -788,6 +788,347 @@ Retorna:
 - `204 No Content`
 - Sin body
 
+## Plans
+
+### POST /api/v1/plans/
+
+Recibe:
+
+```json
+{
+  "name": "Starter",
+  "description": "Plan inicial para equipos pequeños",
+  "price": 19.99,
+  "currency": "USD",
+  "billing_cycle": "monthly"
+}
+```
+
+Reglas de validación:
+
+- `name`: requerido, máximo 50 caracteres.
+- `price`: requerido, debe ser mayor a 0.
+- `currency`: requerido, máximo 10 caracteres.
+- `billing_cycle`: requerido, valores permitidos `monthly` o `yearly`.
+
+Retorna `201`:
+
+```json
+{
+  "data": {
+    "uuid": "f7f2b9a3-26aa-4d49-90a5-a4de9e5f8f0e",
+    "name": "Starter",
+    "description": "Plan inicial para equipos pequeños",
+    "price": 19.99,
+    "currency": "USD",
+    "billing_cycle": "monthly",
+    "status": "active",
+    "limits": [],
+    "created_at": "2026-06-07T10:00:00Z",
+    "updated_at": "2026-06-07T10:00:00Z"
+  },
+  "message": "Plan created successfully",
+  "status": 201
+}
+```
+
+Errores comunes:
+
+- `400 INVALID_BODY`: body ausente o no JSON.
+- `400 VALIDATION_ERROR`: payload inválido por esquema Pydantic.
+- `409 PLAN_NAME_ALREADY_EXISTS`: ya existe un plan con ese nombre.
+
+### GET /api/v1/plans/
+
+Recibe:
+
+- Query param opcional: `include_all` (`true` o `false`, default `false`).
+
+Comportamiento:
+
+- Si `include_all=false`, retorna solo planes activos.
+- Si `include_all=true`, retorna activos e inactivos.
+
+Retorna `200`:
+
+```json
+{
+  "data": [
+    {
+      "uuid": "f7f2b9a3-26aa-4d49-90a5-a4de9e5f8f0e",
+      "name": "Starter",
+      "description": "Plan inicial para equipos pequeños",
+      "price": 19.99,
+      "currency": "USD",
+      "billing_cycle": "monthly",
+      "status": "active",
+      "limits": [
+        {
+          "limit_key": "users",
+          "limit_value": 10,
+          "limit_period": "forever"
+        }
+      ],
+      "created_at": "2026-06-07T10:00:00Z",
+      "updated_at": "2026-06-07T10:00:00Z"
+    }
+  ],
+  "message": "Plans retrieved successfully",
+  "status": 200
+}
+```
+
+### GET /api/v1/plans/search
+
+Recibe:
+
+- Query param requerido: `q`.
+- Query param opcional: `include_all` (`true` o `false`, default `false`).
+- Ejemplo: `?q=starter&include_all=true`
+
+Reglas de búsqueda:
+
+- `q` no puede venir vacío.
+- La búsqueda es parcial sobre `name` y `description`.
+
+Retorna `200`:
+
+```json
+{
+  "data": [
+    {
+      "uuid": "f7f2b9a3-26aa-4d49-90a5-a4de9e5f8f0e",
+      "name": "Starter",
+      "description": "Plan inicial para equipos pequeños",
+      "price": 19.99,
+      "currency": "USD",
+      "billing_cycle": "monthly",
+      "status": "active",
+      "limits": [],
+      "created_at": "2026-06-07T10:00:00Z",
+      "updated_at": "2026-06-07T10:00:00Z"
+    }
+  ],
+  "message": "Plans search completed successfully",
+  "status": 200
+}
+```
+
+Errores comunes:
+
+- `400 INVALID_BODY`: cuando `q` no viene o está vacío.
+
+### GET /api/v1/plans/{plan_uuid}
+
+Recibe:
+
+- Path param: `plan_uuid`.
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "uuid": "f7f2b9a3-26aa-4d49-90a5-a4de9e5f8f0e",
+    "name": "Starter",
+    "description": "Plan inicial para equipos pequeños",
+    "price": 19.99,
+    "currency": "USD",
+    "billing_cycle": "monthly",
+    "status": "active",
+    "limits": [
+      {
+        "limit_key": "users",
+        "limit_value": 10,
+        "limit_period": "forever"
+      }
+    ],
+    "created_at": "2026-06-07T10:00:00Z",
+    "updated_at": "2026-06-07T10:00:00Z"
+  },
+  "message": "Plan retrieved successfully",
+  "status": 200
+}
+```
+
+Errores comunes:
+
+- `404 PLAN_NOT_FOUND`: plan inexistente.
+
+### PUT /api/v1/plans/{plan_uuid}
+
+Recibe:
+
+- Path param: `plan_uuid`.
+- Body con cualquiera de los campos editables (todos opcionales):
+
+```json
+{
+  "name": "Starter Plus",
+  "description": "Plan con más capacidad",
+  "price": 29.99,
+  "currency": "USD",
+  "billing_cycle": "yearly"
+}
+```
+
+Reglas de validación:
+
+- Si se envía `name`, máximo 50 caracteres.
+- Si se envía `price`, debe ser mayor a 0.
+- Si se envía `currency`, máximo 10 caracteres.
+- Si se envía `billing_cycle`, debe ser `monthly` o `yearly`.
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "uuid": "f7f2b9a3-26aa-4d49-90a5-a4de9e5f8f0e",
+    "name": "Starter Plus",
+    "description": "Plan con más capacidad",
+    "price": 29.99,
+    "currency": "USD",
+    "billing_cycle": "yearly",
+    "status": "active",
+    "limits": [],
+    "created_at": "2026-06-07T10:00:00Z",
+    "updated_at": "2026-06-07T10:05:00Z"
+  },
+  "message": "Plan updated successfully",
+  "status": 200
+}
+```
+
+Errores comunes:
+
+- `400 INVALID_BODY`: body ausente o no JSON.
+- `400 VALIDATION_ERROR`: payload inválido.
+- `404 PLAN_NOT_FOUND`: plan inexistente.
+- `409 PLAN_NAME_ALREADY_EXISTS`: el nombre nuevo ya existe.
+- `422 PLAN_INACTIVE`: el plan está inactivo.
+
+### DELETE /api/v1/plans/{plan_uuid}
+
+Recibe:
+
+- Path param: `plan_uuid`.
+
+Comportamiento:
+
+- Hace soft delete: cambia `status` a `inactive`.
+- No elimina el registro físicamente.
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "uuid": "f7f2b9a3-26aa-4d49-90a5-a4de9e5f8f0e",
+    "name": "Starter",
+    "description": "Plan inicial para equipos pequeños",
+    "price": 19.99,
+    "currency": "USD",
+    "billing_cycle": "monthly",
+    "status": "inactive",
+    "limits": [],
+    "created_at": "2026-06-07T10:00:00Z",
+    "updated_at": "2026-06-07T10:10:00Z"
+  },
+  "message": "Plan deactivated successfully",
+  "status": 200
+}
+```
+
+Errores comunes:
+
+- `404 PLAN_NOT_FOUND`: plan inexistente.
+- `422 PLAN_INACTIVE`: el plan ya estaba inactivo.
+
+### POST /api/v1/plans/limits
+
+Recibe:
+
+```json
+{
+  "plan_uuid": "f7f2b9a3-26aa-4d49-90a5-a4de9e5f8f0e",
+  "limits": [
+    {
+      "limit_key": "users",
+      "limit_value": 10,
+      "limit_period": "forever"
+    },
+    {
+      "limit_key": "api_requests_daily",
+      "limit_value": 50000,
+      "limit_period": "daily"
+    }
+  ]
+}
+```
+
+Reglas de validación:
+
+- `limits` es requerido y debe traer al menos 1 elemento.
+- `limit_value` debe ser mayor a 0.
+- `limit_key` permitidos:
+  - `users`
+  - `api_requests_daily`
+  - `storage_gb`
+  - `projects`
+  - `domains`
+  - `api_keys`
+- `limit_period` permitidos:
+  - `daily`
+  - `monthly`
+  - `forever`
+
+Comportamiento:
+
+- Si un `limit_key` ya existe para el plan, se actualiza (upsert).
+- Si se repite el mismo `limit_key` en el request, prevalece el último valor enviado.
+
+Retorna `200`:
+
+```json
+{
+  "data": {
+    "uuid": "f7f2b9a3-26aa-4d49-90a5-a4de9e5f8f0e",
+    "name": "Starter",
+    "description": "Plan inicial para equipos pequeños",
+    "price": 19.99,
+    "currency": "USD",
+    "billing_cycle": "monthly",
+    "status": "active",
+    "limits": [
+      {
+        "limit_key": "users",
+        "limit_value": 10,
+        "limit_period": "forever"
+      },
+      {
+        "limit_key": "api_requests_daily",
+        "limit_value": 50000,
+        "limit_period": "daily"
+      }
+    ],
+    "created_at": "2026-06-07T10:00:00Z",
+    "updated_at": "2026-06-07T10:15:00Z"
+  },
+  "message": "Plan limits assigned successfully",
+  "status": 200
+}
+```
+
+Errores comunes:
+
+- `400 INVALID_BODY`: body ausente o no JSON.
+- `400 VALIDATION_ERROR`: payload inválido.
+- `400 INVALID_LIMIT_KEY`: `limit_key` inválido.
+- `400 INVALID_LIMIT_PERIOD`: `limit_period` inválido.
+- `404 PLAN_NOT_FOUND`: plan inexistente.
+- `422 PLAN_INACTIVE`: el plan está inactivo.
+
 ## Notas de estructura de respuesta
 
 Los esquemas de salida utilizados por el API son:
@@ -796,6 +1137,7 @@ Los esquemas de salida utilizados por el API son:
 - `TenantResponse` y `TenantPaginatedResponse`
 - `RoleResponse` y `RolePaginatedResponse`
 - `ModuleResponse` y `ModulePaginatedResponse`
+- `PlanResponse`
 
 En todos los casos paginados, `data` contiene:
 

@@ -5,6 +5,14 @@ from pydantic import ValidationError
 
 from ..exceptions.base_exceptions import HeaderNotFoundException, InvalidBodyException
 from ..exceptions.module_exceptions import ModuleAlreadyExistsException, ModuleNotFoundException
+from ..exceptions.plan_exceptions import (
+    InvalidBillingCycleException,
+    InvalidLimitKeyException,
+    InvalidLimitPeriodException,
+    PlanInactiveException,
+    PlanNameAlreadyExistsException,
+    PlanNotFoundException,
+)
 from ..exceptions.role_exceptions import RoleAlreadyExistsException, RoleNotFoundException
 from ..exceptions.tenant_exceptions import (
     TenantAlreadyExistsException,
@@ -76,6 +84,30 @@ def register_error_handlers(app: Flask) -> None:
     def handle_module_already_exists(e: ModuleAlreadyExistsException):
         logger.warning("Conflicto de módulo: %s", str(e))
         return jsonify({"error": str(e), "code": "MODULE_ALREADY_EXISTS", "status": 409}), 409
+
+    @app.errorhandler(PlanNotFoundException)
+    def handle_plan_not_found(e: PlanNotFoundException):
+        return jsonify({"error": "Plan no encontrado", "code": "PLAN_NOT_FOUND", "status": 404}), 404
+
+    @app.errorhandler(PlanNameAlreadyExistsException)
+    def handle_plan_name_already_exists(e: PlanNameAlreadyExistsException):
+        return jsonify({"error": "Ya existe un plan con ese nombre", "code": "PLAN_NAME_ALREADY_EXISTS", "status": 409}), 409
+
+    @app.errorhandler(PlanInactiveException)
+    def handle_plan_inactive(e: PlanInactiveException):
+        return jsonify({"error": "El plan está inactivo y no puede modificarse", "code": "PLAN_INACTIVE", "status": 422}), 422
+
+    @app.errorhandler(InvalidLimitKeyException)
+    def handle_invalid_limit_key(e: InvalidLimitKeyException):
+        return jsonify({"error": "limit_key inválido", "code": "INVALID_LIMIT_KEY", "status": 400}), 400
+
+    @app.errorhandler(InvalidLimitPeriodException)
+    def handle_invalid_limit_period(e: InvalidLimitPeriodException):
+        return jsonify({"error": "limit_period inválido", "code": "INVALID_LIMIT_PERIOD", "status": 400}), 400
+
+    @app.errorhandler(InvalidBillingCycleException)
+    def handle_invalid_billing_cycle(e: InvalidBillingCycleException):
+        return jsonify({"error": "billing_cycle inválido", "code": "INVALID_BILLING_CYCLE", "status": 400}), 400
 
     @app.errorhandler(RoleNotFoundException)
     def handle_role_not_found(e: RoleNotFoundException):

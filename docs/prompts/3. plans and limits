@@ -1,0 +1,38 @@
+Utilizando las reglas de claude.md
+utiliza las tablas plan y plan limits de db_models
+utiliza los siguientes enums para los planes: LimitPeriod -> planLimit.period, ResourceKey -> planLimit.limit_key, Billing cicle -> plan.billing_cicle, PlanStatus para plan.status
+Creame el prompt para indicarle a claude code que realice las siguientes tareas
+--
+ Crea los métodos complestos desde el API los schemas, los procesos de base de datos y más
+Crea un archivo en api/v1/ llamado plans
+
+  alli crearás los métodos para crear, editar y consultar planes; crea un enpoint llamado search, el cual recibe un texto e internamente este buscará si existe uno o muchos planes que coincidan con la busqueda(internamente en base de datos se consultara por plan name y plan description)
+  
+  
+  Los plan limits no cuentan con enpoint, estos e manejaran con el endpoint /plan/limits
+
+  Crea los métodos complestos desde el API los schemas, los procesos de base de datos y más
+  crea un archivo en api/v1/ llamado plan
+  Crea los métodos CRUD para los plan,  crea tambien un metodo para asignar limites a los planes. el enpoint recibiria una lista de permissions como el siguiente:
+  {
+    "plan_uuid":"uuid",
+    "limits":[
+        {
+        "limit_key": ResourceKey
+        "limit_value": int value
+        "limit_period":LimitPeriod
+        },
+        {
+        "limit_key": ResourceKey
+        "limit_value": int value
+        "limit_period":LimitPeriod
+        "delete"
+        }
+
+    ]
+
+  }
+Lo limites limit key solo puede ser un valor dentro del enum ResourceKey, limit period solo valores dentro del enum LimitPeriod
+Se aplicará softdelete para los planes, si se solicita delete se cambiará el status a PlanStatus.inactive.
+Si un plan esta inactive no se puede modificar, ni los limites asociados.
+Hazme las preguntas necesarioas para aclarar cualquier duda  

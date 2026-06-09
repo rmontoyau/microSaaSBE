@@ -42,10 +42,12 @@ class PlanStatus(str, PyEnum):
 class BillingCycle(str, PyEnum):
     MONTHLY = "monthly"
     YEARLY = "yearly"
+    WEEKLY = "weekly"
  
  
 class LimitPeriod(str, PyEnum):
     DAILY = "daily"
+    WEEKLY = "weekly"
     MONTHLY = "monthly"
     FOREVER = "forever"
 
@@ -57,6 +59,7 @@ class ResourceKey(str, PyEnum):
     """
     USERS = "users"
     API_REQUESTS_DAILY = "api_requests_daily"
+    TRIAL_DAYS = "trial_days"    
     STORAGE_GB = "storage_gb"
     PROJECTS = "projects"
     DOMAINS = "domains"
@@ -75,3 +78,8 @@ class ApiKeyStatus(str, PyEnum):
     REVOKED = "revoked"
     EXPIRED = "expired"
  
+ 
+class PlanStatus(str, PyEnum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+    DEPRECATED = "deprecated"

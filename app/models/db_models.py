@@ -3,14 +3,9 @@
 from datetime import date, datetime
 from enum import Enum 
 import sqlalchemy as sa
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
-from .enums import (
-    UserStatus,
-    TenantStatus,
-    ResourceKey,
-    ApiKeyStatus,
-)
+
 
 class Base(DeclarativeBase):
     pass
@@ -65,7 +60,6 @@ class Tenant(Base, TimestampMixin):
     name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     status:  Mapped[str | None] = mapped_column(String(15), nullable=True)
-    is_individual: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     users: Mapped[list[User]|None] = relationship(
         "User",
         secondary="tenant_users",
@@ -176,7 +170,6 @@ class TenantDomains(Base, TimestampMixin):
     is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     verification_token: Mapped[str | None] = mapped_column(String(255), nullable=True)
     verified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     tenant: Mapped[Tenant] = relationship("Tenant", back_populates="domains")
 
 
@@ -305,12 +298,13 @@ class Plan(Base, TimestampMixin):
     __tablename__ = "plans"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    uuid: Mapped[str] = mapped_column(String(36), nullable=False, unique=True)
     name: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    price: Mapped[int] = mapped_column(Integer, nullable=False)
+    price: Mapped[float] = mapped_column(Float, nullable=False)
     currency: Mapped[str] = mapped_column(String(10), nullable=False)
     billing_cycle: Mapped[str] = mapped_column(String(20), nullable=False)
-    status: Mapped[int] = mapped_column(Integer, nullable=False)  # Usar TenantPlans enum
+    status: Mapped[str] = mapped_column(String(20), nullable=False)  
 
     subscriptions: Mapped[list[Subscription]] = relationship(
         "Subscription",
@@ -330,10 +324,11 @@ plan_subscriptions = sa.Table(
 
 class PlanLimits(Base, TimestampMixin):
     __tablename__ = "plan_limits"
-
+    __table_args__ = (
+        UniqueConstraint("plan_id", "limit_key", name="uq_plan_limit_key"),
+    )
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     plan_id: Mapped[int] = mapped_column(ForeignKey("plans.id"), nullable=False)
-    resource: Mapped[str | None] = mapped_column(String(50), nullable=True)
     limit_key: Mapped[str] = mapped_column(String(50), nullable=False)
     limit_value: Mapped[int] = mapped_column(Integer, nullable=False)
     period: Mapped[str] = mapped_column(String(20), nullable=False)
