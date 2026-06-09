@@ -2,8 +2,8 @@ from datetime import datetime
 
 import pytest
 
-from app.exceptions.user_exceptions import UserAlreadyExistsException, UserNotFoundException
-from app.schemas.user_schema import UserPaginatedResponse, UserResponse
+from app.modules.exceptions.user_exceptions import UserAlreadyExistsException, UserNotFoundException
+from app.modules.schemas.user_schema import UserPaginatedResponse, UserResponse
 
 
 def _user_response() -> UserResponse:

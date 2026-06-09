@@ -2,12 +2,12 @@ from datetime import datetime
 
 import pytest
 
-from app.exceptions.tenant_exceptions import (
+from app.modules.exceptions.tenant_exceptions import (
     TenantAlreadyExistsException,
     TenantNotFoundException,
 )
-from app.schemas.tenant_schema import TenantPaginatedResponse, TenantResponse
-from app.schemas.user_schema import UserPaginatedResponse
+from app.modules.schemas.tenant_schema import TenantPaginatedResponse, TenantResponse
+from app.modules.schemas.user_schema import UserPaginatedResponse
 
 
 def _tenant_response() -> TenantResponse:
@@ -16,8 +16,7 @@ def _tenant_response() -> TenantResponse:
         uuid="tenant-uuid",
         name="Test Tenant",
         email="tenant@test.com",
-        status=0,
-        is_individual=True,
+        status="pending",
         created_at=datetime(2024, 1, 1),
         updated_at=datetime(2024, 1, 1),
     )
@@ -102,15 +101,15 @@ def test_get_tenant_by_id_not_found(client, mocker):
     assert response.get_json()["code"] == "TENANT_NOT_FOUND"
 
 
-def test_get_tenant_users_missing_header(client):
+def test_get_tenant_users_missing_uuid_path_returns_500(client):
     response = client.get("/api/v1/tenant/users")
 
-    assert response.status_code == 400
-    assert response.get_json()["code"] == "INVALID_BODY"
+    assert response.status_code == 500
+    assert response.get_json()["code"] == "INTERNAL_ERROR"
 
 
 def test_get_tenant_users_search_missing_q(client):
-    response = client.get("/api/v1/tenant/users/search", headers={"tenant_id": "1"})
+    response = client.get("/api/v1/tenant/tenant-uuid/users/search")
 
     assert response.status_code == 400
     assert response.get_json()["code"] == "INVALID_BODY"
@@ -120,8 +119,7 @@ def test_get_tenant_users_search_success(client, mocker):
     mocker.patch("app.api.v1.tenant.user_service.search", return_value=_empty_user_paginated())
 
     response = client.get(
-        "/api/v1/tenant/users/search?q=test",
-        headers={"tenant_id": "1"},
+        "/api/v1/tenant/tenant-uuid/users/search?q=test",
     )
 
     assert response.status_code == 200

@@ -2,13 +2,13 @@ import logging
 
 from flask import Blueprint, jsonify, request
 
-from ...exceptions.base_exceptions import InvalidBodyException
-from ...schemas.plan_schemas import (
+from ...modules.exceptions.base_exceptions import InvalidBodyException
+from ...modules.schemas.plan_schemas import (
     AssignPlanLimitsRequest,
     PlanCreateRequest,
     PlanUpdateRequest,
 )
-from ...services.plan_service import PlanService
+from ...modules.services.plan_service import PlanService
 
 logger = logging.getLogger(__name__)
 

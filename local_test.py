@@ -1,6 +1,6 @@
-from app.services.tenant_service import TenantService
-from app.schemas.user_schema import UserCreate
-from app.schemas.tenant_schema import TenantWithOwnerCreate, TenantCreate
+from app.modules.services.tenant_service import TenantService
+from app.modules.schemas.user_schema import UserCreate
+from app.modules.schemas.tenant_schema import TenantWithOwnerCreate, TenantCreate
 tenant_service = TenantService()
 def create_tenant_with_owner():
     body={

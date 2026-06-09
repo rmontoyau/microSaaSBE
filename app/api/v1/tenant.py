@@ -2,11 +2,11 @@ import logging
 
 from flask import Blueprint, jsonify, request
 
-from ...exceptions.base_exceptions import InvalidBodyException
-from ...schemas.tenant_schema import TenantUpdate, TenantWithOwnerCreate,TenantActivationRequest
-from ...schemas.user_schema import UserCreate, UserUpdate
-from ...services.tenant_service import TenantService
-from ...services.user_service import UserService
+from ...modules.exceptions.base_exceptions import InvalidBodyException
+from ...modules.schemas.tenant_schema import TenantUpdate, TenantWithOwnerCreate,TenantActivationRequest
+from ...modules.schemas.user_schema import UserCreate, UserUpdate
+from ...modules.services.tenant_service import TenantService
+from ...modules.services.user_service import UserService
 
 logger = logging.getLogger(__name__)
 

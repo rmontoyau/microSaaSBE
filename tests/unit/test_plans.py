@@ -2,15 +2,15 @@ from datetime import datetime
 
 import pytest
 
-from app.exceptions.plan_exceptions import (
+from app.modules.exceptions.plan_exceptions import (
     InvalidLimitKeyException,
     InvalidLimitPeriodException,
     PlanInactiveException,
     PlanNameAlreadyExistsException,
     PlanNotFoundException,
 )
-from app.models.enums import BillingCycle, LimitPeriod, PlanStatus, ResourceKey
-from app.schemas.plan_schemas import (
+from app.modules.models.enums import BillingCycle, LimitPeriod, PlanStatus, PlanTier, ResourceKey
+from app.modules.schemas.plan_schemas import (
     AssignPlanLimitsRequest,
     PlanCreateRequest,
     PlanLimitItemSchema,
@@ -18,7 +18,7 @@ from app.schemas.plan_schemas import (
     PlanResponse,
     PlanUpdateRequest,
 )
-from app.services.plan_service import PlanService
+from app.modules.services.plan_service import PlanService
 
 
 # ---------------------------------------------------------------------------
@@ -50,6 +50,7 @@ def _plan_response(
         price=9.99,
         currency="USD",
         billing_cycle=BillingCycle.MONTHLY.value,
+        tier=PlanTier.BASIC.value,
         status=status,
         limits=limits or [],
         created_at=datetime(2024, 1, 1),
@@ -59,11 +60,11 @@ def _plan_response(
 
 def _patch_service(mocker):
     mock_session = mocker.MagicMock()
-    mocker.patch("app.services.plan_service.SessionLocal", return_value=mock_session)
+    mocker.patch("app.modules.services.plan_service.SessionLocal", return_value=mock_session)
     mock_plan_repo = mocker.MagicMock()
     mock_limit_repo = mocker.MagicMock()
-    mocker.patch("app.services.plan_service.PlanRepository", return_value=mock_plan_repo)
-    mocker.patch("app.services.plan_service.PlanLimitRepository", return_value=mock_limit_repo)
+    mocker.patch("app.modules.services.plan_service.PlanRepository", return_value=mock_plan_repo)
+    mocker.patch("app.modules.services.plan_service.PlanLimitRepository", return_value=mock_limit_repo)
     return mock_session, mock_plan_repo, mock_limit_repo
 
 
@@ -99,6 +100,7 @@ def test_create_plan_success(client, mocker):
             "price": 9.99,
             "currency": "USD",
             "billing_cycle": "monthly",
+            "tier": "basic",
         },
     )
     assert response.status_code == 201
@@ -115,7 +117,7 @@ def test_create_plan_duplicate_name_returns_409(client, mocker):
     )
     response = client.post(
         "/api/v1/plans/",
-        json={"name": "Basic", "price": 9.99, "currency": "USD", "billing_cycle": "monthly"},
+        json={"name": "Basic", "price": 9.99, "currency": "USD", "billing_cycle": "monthly", "tier": "basic"},
     )
     assert response.status_code == 409
     assert response.get_json()["code"] == "PLAN_NAME_ALREADY_EXISTS"
@@ -342,7 +344,7 @@ def test_assign_limits_duplicate_key_uses_last_value(mocker):
     mock_limit_repo.upsert_limits.return_value = [updated_limit]
 
     mocker.patch(
-        "app.services.plan_service.PlanResponse.model_validate",
+        "app.modules.services.plan_service.PlanResponse.model_validate",
         return_value=_plan_response(limits=[_limit_response("users", 999, "monthly")]),
     )
 

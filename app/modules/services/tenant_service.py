@@ -20,7 +20,7 @@ from ..schemas.tenant_schema import (
     TenantActivationRequest,
 )
 from ..schemas.user_schema import UserCreate, UserResponse
-from ..utils.utils import generate_activation_token, generate_uuid
+from ...utils.utils import generate_activation_token, generate_uuid
 from ..models.enums import TenantStatus
 logger = logging.getLogger(__name__)
 
@@ -98,7 +98,7 @@ class TenantService:
         finally:
             session.close()
     
-    def create_tenant_user(self, data: UserCreate, tenant_id: int) -> UserResponse:
+    def create_tenant_user(self, data: UserCreate, tenant_id: int) -> TenantResponse:
         """
         Create a user for an existing tenant.
 

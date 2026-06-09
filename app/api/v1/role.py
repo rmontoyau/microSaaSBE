@@ -2,9 +2,9 @@ import logging
 
 from flask import Blueprint, jsonify, request
 
-from ...exceptions.base_exceptions import InvalidBodyException
-from ...schemas.role_schema import AssignPermissionsRequest, RoleCreate, RoleUpdate
-from ...services.role_service import RoleService
+from ...modules.exceptions.base_exceptions import InvalidBodyException
+from ...modules.schemas.role_schema import AssignPermissionsRequest, RoleCreate, RoleUpdate
+from ...modules.services.role_service import RoleService
 
 logger = logging.getLogger(__name__)
 

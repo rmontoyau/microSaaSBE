@@ -2,17 +2,18 @@ from datetime import datetime
 
 import pytest
 
-from app.exceptions.module_exceptions import (
+from app.modules.exceptions.module_exceptions import (
     ModuleAlreadyExistsException,
     ModuleNotFoundException,
 )
-from app.schemas.module_schema import (
+from app.modules.schemas.module_schema import (
     ModuleCreate,
     ModulePaginatedResponse,
     ModuleResponse,
     ModuleUpdate,
 )
-from app.services.module_service import ModuleService, _to_module_name
+from app.modules.services.module_service import ModuleService
+from app.utils.utils import to_snake_case
 
 
 # ---------------------------------------------------------------------------
@@ -32,30 +33,30 @@ def _mock_module(mocker, module_id: int = 1, name: str = "gestion_usuarios"):
 
 def _patch_service(mocker):
     mock_session = mocker.MagicMock()
-    mocker.patch("app.services.module_service.SessionLocal", return_value=mock_session)
+    mocker.patch("app.modules.services.module_service.SessionLocal", return_value=mock_session)
     mock_repo = mocker.MagicMock()
-    mocker.patch("app.services.module_service.ModuleRepository", return_value=mock_repo)
+    mocker.patch("app.modules.services.module_service.ModuleRepository", return_value=mock_repo)
     return mock_session, mock_repo
 
 
 # ---------------------------------------------------------------------------
-# _to_module_name
+# to_snake_case
 # ---------------------------------------------------------------------------
 
 def test_to_module_name_removes_accents():
-    assert _to_module_name("Gestión Usuarios") == "gestion_usuarios"
+    assert to_snake_case("Gestión Usuarios") == "gestion_usuarios"
 
 
 def test_to_module_name_lowercases():
-    assert _to_module_name("USERS") == "users"
+    assert to_snake_case("USERS") == "users"
 
 
 def test_to_module_name_replaces_spaces():
-    assert _to_module_name("my module name") == "my_module_name"
+    assert to_snake_case("my module name") == "my_module_name"
 
 
 def test_to_module_name_multiple_accents():
-    assert _to_module_name("Configuración Básica") == "configuracion_basica"
+    assert to_snake_case("Configuración Básica") == "configuracion_basica"
 
 
 # ---------------------------------------------------------------------------
@@ -69,12 +70,12 @@ def test_create_module_success(mocker):
     mock_repo.get_by_name.return_value = None
     mock_repo.create.return_value = mock_module
 
-    result = ModuleService().create(ModuleCreate(display_name="Gestión Usuarios"))
+    result = ModuleService().create(ModuleCreate(display_name="Gestión Usuarios", description=None))
 
     assert isinstance(result, ModuleResponse)
     assert result.name == "gestion_usuarios"
     mock_repo.get_by_name.assert_called_once_with("gestion_usuarios")
-    mock_repo.create.assert_called_once_with("gestion_usuarios", "Gestión Usuarios")
+    mock_repo.create.assert_called_once_with("gestion_usuarios", "Gestión Usuarios", None)
     mock_repo.create_module_permissions.assert_called_once_with(
         mock_module.id, mock_module.name
     )
@@ -86,7 +87,7 @@ def test_create_module_already_exists(mocker):
     mock_repo.get_by_name.return_value = mocker.MagicMock()
 
     with pytest.raises(ModuleAlreadyExistsException):
-        ModuleService().create(ModuleCreate(display_name="Gestión Usuarios"))
+        ModuleService().create(ModuleCreate(display_name="Gestión Usuarios", description=None))
 
     mock_repo.create.assert_not_called()
 
@@ -97,7 +98,7 @@ def test_create_module_db_error_rolls_back(mocker):
     mock_repo.create.side_effect = RuntimeError("db error")
 
     with pytest.raises(RuntimeError):
-        ModuleService().create(ModuleCreate(display_name="Test"))
+        ModuleService().create(ModuleCreate(display_name="Test", description=None))
 
     mock_session.rollback.assert_called_once()
     mock_session.commit.assert_not_called()
@@ -175,10 +176,10 @@ def test_update_success(mocker):
     updated_module.display_name = "Nuevo Nombre"
     mock_repo.update.return_value = updated_module
 
-    result = ModuleService().update(1, ModuleUpdate(display_name="Nuevo Nombre"))
+    result = ModuleService().update(1, ModuleUpdate(display_name="Nuevo Nombre", description=None))
 
     assert isinstance(result, ModuleResponse)
-    mock_repo.update.assert_called_once_with(1, ModuleUpdate(display_name="Nuevo Nombre"))
+    mock_repo.update.assert_called_once_with(1, ModuleUpdate(display_name="Nuevo Nombre", description=None))
     mock_session.commit.assert_called_once()
 
 
@@ -187,7 +188,7 @@ def test_update_not_found(mocker):
     mock_repo.update.return_value = None
 
     with pytest.raises(ModuleNotFoundException):
-        ModuleService().update(999, ModuleUpdate(display_name="X"))
+        ModuleService().update(999, ModuleUpdate(display_name="X", description=None))
 
 
 def test_update_db_error_rolls_back(mocker):
@@ -195,7 +196,7 @@ def test_update_db_error_rolls_back(mocker):
     mock_repo.update.side_effect = RuntimeError("db error")
 
     with pytest.raises(RuntimeError):
-        ModuleService().update(1, ModuleUpdate(display_name="X"))
+        ModuleService().update(1, ModuleUpdate(display_name="X", description=None))
 
     mock_session.rollback.assert_called_once()
 

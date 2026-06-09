@@ -2,9 +2,9 @@ import logging
 
 from flask import Blueprint, jsonify, request
 
-from ...exceptions.base_exceptions import InvalidBodyException
-from ...schemas.module_schema import ModuleCreate, ModuleUpdate
-from ...services.module_service import ModuleService
+from ...modules.exceptions.base_exceptions import InvalidBodyException
+from ...modules.schemas.module_schema import ModuleCreate, ModuleUpdate
+from ...modules.services.module_service import ModuleService
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +23,7 @@ def create_module():
         return jsonify({"data": result.model_dump(), "message": "success", "status": 201}), 201
     except Exception as e:
         logger.exception(e, exc_info=True)
-        return jsonify({"data": None, "message": str(e), "status": 400}), 400
+        raise
 
 
 @module_bp.route("/", methods=["GET"])
@@ -35,7 +35,7 @@ def list_modules():
         return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
     except Exception as e:
         logger.exception(e, exc_info=True)
-        return jsonify({"data": None, "message": str(e), "status": 400}), 400
+        raise
 
 
 @module_bp.route("/search", methods=["GET"])

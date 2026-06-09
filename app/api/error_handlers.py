@@ -3,15 +3,15 @@ import logging
 from flask import Flask, jsonify
 from pydantic import ValidationError
 
-from ..exceptions.base_exceptions import (
+from ..modules.exceptions.base_exceptions import (
     BadRequestException,
     ConflictException,
     HeaderNotFoundException,
     InvalidBodyException,
     NotFoundException,
 )
-from ..exceptions.module_exceptions import ModuleAlreadyExistsException, ModuleNotFoundException
-from ..exceptions.plan_exceptions import (
+from ..modules.exceptions.module_exceptions import ModuleAlreadyExistsException, ModuleNotFoundException
+from ..modules.exceptions.plan_exceptions import (
     InvalidBillingCycleException,
     InvalidLimitKeyException,
     InvalidLimitPeriodException,
@@ -19,13 +19,13 @@ from ..exceptions.plan_exceptions import (
     PlanNameAlreadyExistsException,
     PlanNotFoundException,
 )
-from ..exceptions.role_exceptions import RoleAlreadyExistsException, RoleNotFoundException
-from ..exceptions.tenant_exceptions import (
+from ..modules.exceptions.role_exceptions import RoleAlreadyExistsException, RoleNotFoundException
+from ..modules.exceptions.tenant_exceptions import (
     TenantAlreadyExistsException,
     TenantCreationException,
     TenantNotFoundException,
 )
-from ..exceptions.user_exceptions import (
+from ..modules.exceptions.user_exceptions import (
     ForbiddenResourceException,
     UserAlreadyExistsException,
     UserCreationException,

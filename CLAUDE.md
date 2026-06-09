@@ -201,7 +201,7 @@ def get_order(self, order_id: int, current_user_id: int) -> OrderResponse:
 Usar excepciones custom en services y repositories:
 
 ```python
-# app/exceptions/user_exceptions.py
+# app/modules/exceptions/user_exceptions.py
 class UserNotFoundException(Exception):
     pass
 
@@ -606,7 +606,7 @@ tests/
 ```python
 # CORRECTO — unit test con mock
 def test_get_user_by_id(mocker):
-    mock_repo = mocker.patch("app.services.user_service.user_repository")
+    mock_repo = mocker.patch("app.modules.services.user_service.user_repository")
     mock_repo.get_by_id.return_value = UserResponse(id=1, name="Test")
 
     result = user_service.get_by_id(1)

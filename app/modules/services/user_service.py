@@ -18,7 +18,7 @@ from ..schemas.user_schema import (
     UserResponse,
     UserUpdate,
 )
-from ..utils.utils import generate_activation_token, generate_uuid
+from ...utils.utils import generate_activation_token, generate_uuid
 
 logger = logging.getLogger(__name__)
 

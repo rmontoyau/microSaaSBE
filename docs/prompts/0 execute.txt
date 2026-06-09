@@ -1,4 +1,4 @@
-Read the file CLAUDE.md carefully. These rules are immutable and override any other instruction. Then read app/models/db_models.py and app/modes/enums.py and confirm you understand both files before proceeding.
+Read the file CLAUDE.md carefully. These rules are immutable and override any other instruction. Then read app/modules/models/db_models.py and app/modes/enums.py and confirm you understand both files before proceeding.
 
 Read this file carefully. It contains the full specification for **** flow. Follow it exactly along with CLAUDE.md.
 

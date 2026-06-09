@@ -14,7 +14,7 @@ from ..schemas.role_schema import (
     RoleSave,
     RoleUpdate,
 )
-from ..utils.utils import to_snake_case
+from ...utils.utils import to_snake_case
 
 logger = logging.getLogger(__name__)
 
@@ -98,9 +98,9 @@ class RoleService:
         session: Session = SessionLocal()
         role_repo = RoleRepository(session)
         try:
-            existing = role_repo.get_by_name(data.name)
+            existing = role_repo.get_by_name(to_snake_case(data.display_name))
             if existing and existing.id != role_id:
-                raise RoleAlreadyExistsException(f"Rol '{data.name}' ya existe")
+                raise RoleAlreadyExistsException(f"Rol '{data.display_name}' ya existe")
             role = role_repo.update(role_id, data)
             if role is None:
                 raise RoleNotFoundException(f"Rol {role_id} no encontrado")

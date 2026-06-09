@@ -8,7 +8,7 @@ from ..exceptions.module_exceptions import ModuleAlreadyExistsException, ModuleN
 from ..models.db import SessionLocal
 from ..repositories.module_repository import ModuleRepository
 from ..schemas.module_schema import ModuleCreate, ModulePaginatedResponse, ModuleResponse, ModuleUpdate
-from ..utils.utils import to_snake_case
+from ...utils.utils import to_snake_case
 logger = logging.getLogger(__name__)
 
 

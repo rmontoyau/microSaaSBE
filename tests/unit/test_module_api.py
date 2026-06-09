@@ -2,11 +2,11 @@ from datetime import datetime
 
 import pytest
 
-from app.exceptions.module_exceptions import (
+from app.modules.exceptions.module_exceptions import (
     ModuleAlreadyExistsException,
     ModuleNotFoundException,
 )
-from app.schemas.module_schema import ModulePaginatedResponse, ModuleResponse
+from app.modules.schemas.module_schema import ModulePaginatedResponse, ModuleResponse
 
 
 # ---------------------------------------------------------------------------
@@ -47,7 +47,7 @@ def test_post_create_module_success(client, mocker):
 
     response = client.post(
         "/api/v1/modules/",
-        json={"display_name": "Gestión Usuarios"},
+        json={"display_name": "Gestión Usuarios", "description": None},
     )
 
     assert response.status_code == 201
@@ -72,7 +72,7 @@ def test_post_create_module_already_exists(client, mocker):
 
     response = client.post(
         "/api/v1/modules/",
-        json={"display_name": "Gestión Usuarios"},
+        json={"display_name": "Gestión Usuarios", "description": None},
     )
 
     assert response.status_code == 409
@@ -215,7 +215,7 @@ def test_put_update_module_success(client, mocker):
 
     response = client.put(
         "/api/v1/modules/1",
-        json={"display_name": "Nuevo Nombre"},
+        json={"display_name": "Nuevo Nombre", "description": None},
     )
 
     assert response.status_code == 200
@@ -245,7 +245,7 @@ def test_put_update_module_not_found(client, mocker):
 
     response = client.put(
         "/api/v1/modules/999",
-        json={"display_name": "X"},
+        json={"display_name": "X", "description": None},
     )
 
     assert response.status_code == 404

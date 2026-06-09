@@ -3,6 +3,8 @@ from sqlalchemy.dialects import mysql
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.utils.utils import to_snake_case
+
 from ..models.db_models import Permission, Role
 from ..schemas.role_schema import RoleCreate, RoleResponse, RoleUpdate
 
@@ -38,7 +40,7 @@ class RoleRepository:
 
     def create(self, data: RoleCreate) -> Role:
         role = Role(
-            name=data.name,
+            name=data.display_name,
             display_name=data.display_name,
             description=data.description,
             is_system_role=False,
@@ -51,8 +53,8 @@ class RoleRepository:
         role = self.get_by_id(role_id)
         if role is None:
             return None
-        role.name = data.name
-        role.display_name = data.name
+        role.name = to_snake_case(data.display_name)
+        role.display_name = data.display_name
         self.session.flush()
         return role
 

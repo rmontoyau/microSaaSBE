@@ -2,18 +2,18 @@ from datetime import datetime
 
 import pytest
 
-from app.exceptions.user_exceptions import (
+from app.modules.exceptions.user_exceptions import (
     ForbiddenResourceException,
     UserAlreadyExistsException,
     UserNotFoundException,
 )
-from app.schemas.user_schema import (
+from app.modules.schemas.user_schema import (
     UserCreate,
     UserPaginatedResponse,
     UserResponse,
     UserUpdate,
 )
-from app.services.user_service import UserService
+from app.modules.services.user_service import UserService
 
 
 def _mock_user(mocker, user_id: int = 1, tenant_ids: list[int] | None = None):
@@ -41,14 +41,16 @@ def _mock_user(mocker, user_id: int = 1, tenant_ids: list[int] | None = None):
 
 def _patch_service(mocker):
     mock_session = mocker.MagicMock()
-    mocker.patch("app.services.user_service.SessionLocal", return_value=mock_session)
+    mocker.patch("app.modules.services.user_service.SessionLocal", return_value=mock_session)
     mock_user_repo = mocker.MagicMock()
-    mocker.patch("app.services.user_service.UserRepository", return_value=mock_user_repo)
-    return mock_session, mock_user_repo
+    mocker.patch("app.modules.services.user_service.UserRepository", return_value=mock_user_repo)
+    mock_tenant_repo = mocker.MagicMock()
+    mocker.patch("app.modules.services.user_service.TenantRepository", return_value=mock_tenant_repo)
+    return mock_session, mock_user_repo, mock_tenant_repo
 
 
 def test_create_system_user_success(mocker):
-    mock_session, mock_user_repo = _patch_service(mocker)
+    mock_session, mock_user_repo, _ = _patch_service(mocker)
     mock_user = _mock_user(mocker)
     mock_user.is_system_user = True
 
@@ -63,7 +65,7 @@ def test_create_system_user_success(mocker):
 
 
 def test_create_system_user_email_exists(mocker):
-    _, mock_user_repo = _patch_service(mocker)
+    _, mock_user_repo, _ = _patch_service(mocker)
     mock_user_repo.get_by_email.return_value = mocker.MagicMock()
 
     with pytest.raises(UserAlreadyExistsException):
@@ -71,7 +73,7 @@ def test_create_system_user_email_exists(mocker):
 
 
 def test_get_user_by_id_success_no_tenant(mocker):
-    _, mock_user_repo = _patch_service(mocker)
+    _, mock_user_repo, _ = _patch_service(mocker)
     mock_user = _mock_user(mocker)
     mock_user_repo.get_by_id.return_value = mock_user
 
@@ -82,7 +84,7 @@ def test_get_user_by_id_success_no_tenant(mocker):
 
 
 def test_get_user_by_id_not_found(mocker):
-    _, mock_user_repo = _patch_service(mocker)
+    _, mock_user_repo, _ = _patch_service(mocker)
     mock_user_repo.get_by_id.return_value = None
 
     with pytest.raises(UserNotFoundException):
@@ -90,7 +92,7 @@ def test_get_user_by_id_not_found(mocker):
 
 
 def test_get_user_by_id_forbidden(mocker):
-    _, mock_user_repo = _patch_service(mocker)
+    _, mock_user_repo, _ = _patch_service(mocker)
     mock_user_repo.get_by_id.return_value = _mock_user(mocker, tenant_ids=[99])
 
     with pytest.raises(ForbiddenResourceException):
@@ -98,19 +100,23 @@ def test_get_user_by_id_forbidden(mocker):
 
 
 def test_get_all_users_with_tenant(mocker):
-    _, mock_user_repo = _patch_service(mocker)
+    _, mock_user_repo, mock_tenant_repo = _patch_service(mocker)
     users = [_mock_user(mocker, tenant_ids=[5])]
+    tenant = mocker.MagicMock()
+    tenant.id = 5
+    mock_tenant_repo.get_by_uuid.return_value = tenant
     mock_user_repo.get_all.return_value = (users, 1)
 
-    result = UserService().get_all(page=1, page_size=20, tenant_id=5)
+    result = UserService().get_all(page=1, page_size=20, tenant_uuid="tenant-uuid")
 
     assert isinstance(result, UserPaginatedResponse)
     assert result.total_rows == 1
+    mock_tenant_repo.get_by_uuid.assert_called_once_with("tenant-uuid")
     mock_user_repo.get_all.assert_called_once_with(1, 20, 5)
 
 
 def test_update_user_forbidden(mocker):
-    _, mock_user_repo = _patch_service(mocker)
+    _, mock_user_repo, _ = _patch_service(mocker)
     mock_user_repo.get_by_id.return_value = _mock_user(mocker, tenant_ids=[99])
 
     with pytest.raises(ForbiddenResourceException):
@@ -118,12 +124,16 @@ def test_update_user_forbidden(mocker):
 
 
 def test_search_users_with_tenant(mocker):
-    _, mock_user_repo = _patch_service(mocker)
+    _, mock_user_repo, mock_tenant_repo = _patch_service(mocker)
     users = [_mock_user(mocker, tenant_ids=[5])]
+    tenant = mocker.MagicMock()
+    tenant.id = 5
+    mock_tenant_repo.get_by_uuid.return_value = tenant
     mock_user_repo.get_by_filters.return_value = (users, 1)
 
-    result = UserService().search("test", page=1, page_size=20, tenant_id=5)
+    result = UserService().search("test", page=1, page_size=20, tenant_uuid="tenant-uuid")
 
     assert isinstance(result, UserPaginatedResponse)
     assert result.total_rows == 1
+    mock_tenant_repo.get_by_uuid.assert_called_once_with("tenant-uuid")
     mock_user_repo.get_by_filters.assert_called_once_with("test", 1, 20, 5)

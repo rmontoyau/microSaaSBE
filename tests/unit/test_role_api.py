@@ -2,11 +2,11 @@ from datetime import datetime
 
 import pytest
 
-from app.exceptions.role_exceptions import (
+from app.modules.exceptions.role_exceptions import (
     RoleAlreadyExistsException,
     RoleNotFoundException,
 )
-from app.schemas.role_schema import RolePaginatedResponse, RoleResponse
+from app.modules.schemas.role_schema import RolePaginatedResponse, RoleResponse
 
 
 # ---------------------------------------------------------------------------
@@ -19,9 +19,7 @@ def _role_response() -> RoleResponse:
         name="admin",
         display_name="admin",
         description=None,
-        is_system_role=False,
-        created_at=datetime(2024, 1, 1),
-        updated_at=datetime(2024, 1, 1),
+        permissions=[],
     )
 
 
@@ -46,7 +44,7 @@ def test_post_create_role_success(client, mocker):
         return_value=_role_response(),
     )
 
-    response = client.post("/api/v1/roles/", json={"name": "admin"})
+    response = client.post("/api/v1/roles/", json={"display_name": "admin", "description": None})
 
     assert response.status_code == 201
     body = response.get_json()
@@ -68,7 +66,7 @@ def test_post_create_role_already_exists(client, mocker):
         side_effect=RoleAlreadyExistsException("ya existe"),
     )
 
-    response = client.post("/api/v1/roles/", json={"name": "admin"})
+    response = client.post("/api/v1/roles/", json={"display_name": "admin", "description": None})
 
     assert response.status_code == 409
     assert response.get_json()["code"] == "ROLE_ALREADY_EXISTS"
@@ -165,7 +163,7 @@ def test_put_update_role_success(client, mocker):
         return_value=updated,
     )
 
-    response = client.put("/api/v1/roles/1", json={"name": "editor"})
+    response = client.put("/api/v1/roles/1", json={"display_name": "editor", "description": None})
 
     assert response.status_code == 200
     assert response.get_json()["message"] == "success"
@@ -191,7 +189,7 @@ def test_put_update_role_not_found(client, mocker):
         side_effect=RoleNotFoundException("no encontrado"),
     )
 
-    response = client.put("/api/v1/roles/999", json={"name": "editor"})
+    response = client.put("/api/v1/roles/999", json={"display_name": "editor", "description": None})
 
     assert response.status_code == 404
     assert response.get_json()["code"] == "ROLE_NOT_FOUND"
@@ -203,7 +201,7 @@ def test_put_update_role_name_conflict(client, mocker):
         side_effect=RoleAlreadyExistsException("ya existe"),
     )
 
-    response = client.put("/api/v1/roles/1", json={"name": "editor"})
+    response = client.put("/api/v1/roles/1", json={"display_name": "editor", "description": None})
 
     assert response.status_code == 409
     assert response.get_json()["code"] == "ROLE_ALREADY_EXISTS"
@@ -235,7 +233,7 @@ def test_delete_role_not_found(client, mocker):
 
 
 # ---------------------------------------------------------------------------
-# POST /api/v1/roles/assign_permissions
+# POST /api/v1/roles/permissions
 # ---------------------------------------------------------------------------
 
 def test_post_assign_permissions_success(client, mocker):
@@ -245,7 +243,7 @@ def test_post_assign_permissions_success(client, mocker):
     )
 
     response = client.post(
-        "/api/v1/roles/assign_permissions",
+        "/api/v1/roles/permissions",
         json={
             "role": "admin",
             "permissions": ["users.read", "users.create"],
@@ -260,7 +258,7 @@ def test_post_assign_permissions_success(client, mocker):
 
 def test_post_assign_permissions_missing_body(client):
     response = client.post(
-        "/api/v1/roles/assign_permissions",
+        "/api/v1/roles/permissions",
         content_type="application/json",
     )
 
@@ -269,7 +267,7 @@ def test_post_assign_permissions_missing_body(client):
 
 
 def test_post_assign_permissions_validation_error(client):
-    response = client.post("/api/v1/roles/assign_permissions", json={})
+    response = client.post("/api/v1/roles/permissions", json={})
 
     assert response.status_code == 400
     assert response.get_json()["code"] == "VALIDATION_ERROR"
@@ -282,7 +280,7 @@ def test_post_assign_permissions_role_not_found(client, mocker):
     )
 
     response = client.post(
-        "/api/v1/roles/assign_permissions",
+        "/api/v1/roles/permissions",
         json={"role": "ghost", "permissions": []},
     )
 
@@ -297,7 +295,7 @@ def test_post_assign_permissions_empty_list(client, mocker):
     )
 
     response = client.post(
-        "/api/v1/roles/assign_permissions",
+        "/api/v1/roles/permissions",
         json={"role": "admin", "permissions": []},
     )
 

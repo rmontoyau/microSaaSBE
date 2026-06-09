@@ -2,18 +2,18 @@ from datetime import datetime
 
 import pytest
 
-from app.exceptions.role_exceptions import (
+from app.modules.exceptions.role_exceptions import (
     RoleAlreadyExistsException,
     RoleNotFoundException,
 )
-from app.schemas.role_schema import (
+from app.modules.schemas.role_schema import (
     AssignPermissionsRequest,
     RoleCreate,
     RolePaginatedResponse,
     RoleResponse,
     RoleUpdate,
 )
-from app.services.role_service import RoleService
+from app.modules.services.role_service import RoleService
 
 
 # ---------------------------------------------------------------------------
@@ -35,9 +35,9 @@ def _mock_role(mocker, role_id: int = 1, name: str = "admin"):
 
 def _patch_service(mocker):
     mock_session = mocker.MagicMock()
-    mocker.patch("app.services.role_service.SessionLocal", return_value=mock_session)
+    mocker.patch("app.modules.services.role_service.SessionLocal", return_value=mock_session)
     mock_repo = mocker.MagicMock()
-    mocker.patch("app.services.role_service.RoleRepository", return_value=mock_repo)
+    mocker.patch("app.modules.services.role_service.RoleRepository", return_value=mock_repo)
     return mock_session, mock_repo
 
 
@@ -52,7 +52,7 @@ def test_create_role_success(mocker):
     mock_repo.get_by_name.return_value = None
     mock_repo.create.return_value = mock_role
 
-    result = RoleService().create(RoleCreate(name="admin"))
+    result = RoleService().create(RoleCreate(display_name="admin", description=None))
 
     assert isinstance(result, RoleResponse)
     assert result.name == "admin"
@@ -66,7 +66,7 @@ def test_create_role_already_exists(mocker):
     mock_repo.get_by_name.return_value = mocker.MagicMock()
 
     with pytest.raises(RoleAlreadyExistsException):
-        RoleService().create(RoleCreate(name="admin"))
+        RoleService().create(RoleCreate(display_name="admin", description=None))
 
     mock_repo.create.assert_not_called()
 
@@ -77,7 +77,7 @@ def test_create_role_db_error_rolls_back(mocker):
     mock_repo.create.side_effect = RuntimeError("db error")
 
     with pytest.raises(RuntimeError):
-        RoleService().create(RoleCreate(name="admin"))
+        RoleService().create(RoleCreate(display_name="admin", description=None))
 
     mock_session.rollback.assert_called_once()
     mock_session.commit.assert_not_called()
@@ -154,7 +154,7 @@ def test_update_success(mocker):
     mock_repo.get_by_name.return_value = None
     mock_repo.update.return_value = updated_role
 
-    result = RoleService().update(1, RoleUpdate(name="editor"))
+    result = RoleService().update(1, RoleUpdate(display_name="editor", description=None))
 
     assert isinstance(result, RoleResponse)
     assert result.name == "editor"
@@ -167,7 +167,7 @@ def test_update_not_found(mocker):
     mock_repo.update.return_value = None
 
     with pytest.raises(RoleNotFoundException):
-        RoleService().update(999, RoleUpdate(name="editor"))
+        RoleService().update(999, RoleUpdate(display_name="editor", description=None))
 
 
 def test_update_name_conflict_with_different_role(mocker):
@@ -176,7 +176,7 @@ def test_update_name_conflict_with_different_role(mocker):
     mock_repo.get_by_name.return_value = existing
 
     with pytest.raises(RoleAlreadyExistsException):
-        RoleService().update(1, RoleUpdate(name="editor"))
+        RoleService().update(1, RoleUpdate(display_name="editor", description=None))
 
     mock_repo.update.assert_not_called()
 
@@ -187,7 +187,7 @@ def test_update_same_role_name_is_allowed(mocker):
     mock_repo.get_by_name.return_value = same_role
     mock_repo.update.return_value = same_role
 
-    result = RoleService().update(1, RoleUpdate(name="admin"))
+    result = RoleService().update(1, RoleUpdate(display_name="admin", description=None))
 
     assert isinstance(result, RoleResponse)
     mock_session.commit.assert_called_once()
@@ -199,7 +199,7 @@ def test_update_db_error_rolls_back(mocker):
     mock_repo.update.side_effect = RuntimeError("db error")
 
     with pytest.raises(RuntimeError):
-        RoleService().update(1, RoleUpdate(name="editor"))
+        RoleService().update(1, RoleUpdate(display_name="editor", description=None))
 
     mock_session.rollback.assert_called_once()
 

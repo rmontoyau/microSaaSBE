@@ -2,12 +2,12 @@ from datetime import datetime
 
 import pytest
 
-from app.exceptions.tenant_exceptions import (
+from app.modules.exceptions.tenant_exceptions import (
     TenantAlreadyExistsException,
     TenantNotFoundException,
 )
-from app.exceptions.user_exceptions import UserAlreadyExistsException
-from app.schemas.tenant_schema import (
+from app.modules.exceptions.user_exceptions import UserAlreadyExistsException
+from app.modules.schemas.tenant_schema import (
     TenantCreate,
     TenantOwnerCreate,
     TenantPaginatedResponse,
@@ -15,7 +15,7 @@ from app.schemas.tenant_schema import (
     TenantUpdate,
     TenantWithOwnerCreate,
 )
-from app.services.tenant_service import TenantService
+from app.modules.services.tenant_service import TenantService
 
 
 def _mock_tenant(mocker, tenant_id: int = 1, name: str = "Test Tenant", email: str = "tenant@test.com"):
@@ -24,7 +24,7 @@ def _mock_tenant(mocker, tenant_id: int = 1, name: str = "Test Tenant", email: s
     m.uuid = "tenant-uuid-1234"
     m.name = name
     m.email = email
-    m.status = 0
+    m.status = "pending"
     m.is_individual = True
     m.created_at = datetime(2024, 1, 1)
     m.updated_at = datetime(2024, 1, 1)
@@ -48,11 +48,11 @@ def _mock_user(mocker, user_id: int = 1):
 
 def _patch_service(mocker):
     mock_session = mocker.MagicMock()
-    mocker.patch("app.services.tenant_service.SessionLocal", return_value=mock_session)
+    mocker.patch("app.modules.services.tenant_service.SessionLocal", return_value=mock_session)
     mock_tenant_repo = mocker.MagicMock()
-    mocker.patch("app.services.tenant_service.TenantRepository", return_value=mock_tenant_repo)
+    mocker.patch("app.modules.services.tenant_service.TenantRepository", return_value=mock_tenant_repo)
     mock_user_repo = mocker.MagicMock()
-    mocker.patch("app.services.tenant_service.UserRepository", return_value=mock_user_repo)
+    mocker.patch("app.modules.services.tenant_service.UserRepository", return_value=mock_user_repo)
     return mock_session, mock_tenant_repo, mock_user_repo
 
 
@@ -159,11 +159,10 @@ def test_get_all_tenants(mocker):
 def test_update_tenant_success(mocker):
     mock_session, mock_tenant_repo, _ = _patch_service(mocker)
     mock_tenant = _mock_tenant(mocker, email="old@test.com")
-    mock_updated = _mock_tenant(mocker, email="new@test.com")
 
     mock_tenant_repo.get_by_id.return_value = mock_tenant
     mock_tenant_repo.get_by_email.return_value = None
-    mock_tenant_repo.update.return_value = mock_updated
+    mock_tenant_repo.update.return_value = None
 
     result = TenantService().update(1, TenantUpdate(email="new@test.com"))
 

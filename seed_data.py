@@ -1,15 +1,15 @@
 import logging
 
-from app.exceptions.module_exceptions import ModuleAlreadyExistsException
-from app.exceptions.plan_exceptions import PlanNameAlreadyExistsException
-from app.exceptions.role_exceptions import RoleAlreadyExistsException
-from app.models.enums import BillingCycle, LimitPeriod, PlanTier, ResourceKey
-from app.schemas.module_schema import ModuleCreate
-from app.schemas.plan_schemas import AssignPlanLimitsRequest, PlanCreateRequest, PlanLimitItemSchema
-from app.schemas.role_schema import RoleCreate
-from app.services.module_service import ModuleService
-from app.services.plan_service import PlanService
-from app.services.role_service import RoleService
+from app.modules.exceptions.module_exceptions import ModuleAlreadyExistsException
+from app.modules.exceptions.plan_exceptions import PlanNameAlreadyExistsException
+from app.modules.exceptions.role_exceptions import RoleAlreadyExistsException
+from app.modules.models.enums import BillingCycle, LimitPeriod, PlanTier, ResourceKey
+from app.modules.schemas.module_schema import ModuleCreate
+from app.modules.schemas.plan_schemas import AssignPlanLimitsRequest, PlanCreateRequest, PlanLimitItemSchema
+from app.modules.schemas.role_schema import RoleCreate
+from app.modules.services.module_service import ModuleService
+from app.modules.services.plan_service import PlanService
+from app.modules.services.role_service import RoleService
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger(__name__)
