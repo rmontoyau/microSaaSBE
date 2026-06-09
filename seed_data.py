@@ -42,12 +42,12 @@ def seed_modules() -> None:
 
 def seed_roles() -> None:
     roles = [
-        RoleCreate(display_name="Super Admin", description="super administrador del sistema"),
-        RoleCreate(display_name="Super User", description="gestiona el sistema"),
-        RoleCreate(display_name="Tenant Owner", description="Usuario principal"),
-        RoleCreate(display_name="Tenant Admin", description="Role utilizado para gestionar un tenant"),
-        RoleCreate(display_name="Tenant User", description="usuario general del tenant"),
-        RoleCreate(display_name="Tenant Viewer", description="usuario general del tenant"),
+        RoleCreate(display_name="Super Admin", description="super administrador del sistema", is_system_role=True),
+        RoleCreate(display_name="Supervisor", description="gestiona el sistema", is_system_role=True),
+        RoleCreate(display_name="Tenant Owner", description="Usuario principal", is_system_role=False),
+        RoleCreate(display_name="Tenant Admin", description="Role utilizado para gestionar un tenant", is_system_role=False),
+        RoleCreate(display_name="Tenant User", description="usuario general del tenant", is_system_role=False),
+        RoleCreate(display_name="Tenant Viewer", description="usuario general del tenant", is_system_role=False),
     ]
     for data in roles:
         try:

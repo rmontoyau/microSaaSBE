@@ -18,7 +18,7 @@ Modulos
 
 Utilizando Role Services Genera los siguientes roles:
 - display name: Super Admin, description: super administrador del sistema
-. display name: Super User, description: gestiona el sistema
+. display name: SUPERVISOR, description: gestiona el sistema
 - display name: Tenant Owner, description: Usuario principal
 - display name: Tenant Admin, description: "Role utilizado para gestionar un tenant"
 - display name: Tenant User, description: usuario general del tenant

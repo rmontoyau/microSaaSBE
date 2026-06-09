@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 class RoleCreate(BaseModel):
     display_name: str
     description: str | None
+    is_system_role: bool = False
 
 class RoleSave(BaseModel):
     display_name: str

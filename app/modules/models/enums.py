@@ -77,9 +77,10 @@ class ResourceKey(str, PyEnum):
  
 class TenantRoleType(str, PyEnum):
     """Roles within a tenant, independent of global system roles."""
-    OWNER = "owner"
-    ADMIN = "admin"
-    MEMBER = "member"
+    TENANT_OWNER = "tenant_owner"
+    TENANT_ADMIN = "tenant_admin"
+    TENANT_USER = "tenant_user"
+    TENANT_VIEWER = "tenant_viewer"
  
  
 class ApiKeyStatus(str, PyEnum):
@@ -92,3 +93,11 @@ class PlanTier(str, PyEnum):
     BASIC = "basic"
     PRO = "pro"
     ENTERPRISE = "enterprise"
+
+class Roles(str, PyEnum):
+    SUPER_ADMIN = "super_admin"
+    SUPERVISOR = "supervisor"
+    TENANT_OWNER = "tenant_owner"
+    TENANT_ADMIN = "tenant_admin"
+    TENANT_USER = "tenant_user"
+    TENANT_VIEWER = "tenant_viewer"

@@ -19,9 +19,10 @@ from ..schemas.tenant_schema import (
     TenantWithOwnerCreate,
     TenantActivationRequest,
 )
+from ..repositories.role_repository import RoleRepository
 from ..schemas.user_schema import UserCreate, UserResponse
 from ...utils.utils import generate_activation_token, generate_uuid
-from ..models.enums import TenantStatus
+from ..models.enums import TenantStatus, TenantRoleType
 logger = logging.getLogger(__name__)
 
 
@@ -45,6 +46,7 @@ class TenantService:
         session: Session = SessionLocal()
         tenant_repo = TenantRepository(session)
         user_repo = UserRepository(session)
+        role_repo = RoleRepository(session)
 
         try:
             if tenant_repo.get_by_email(str(data.tenant.email)):
@@ -61,6 +63,7 @@ class TenantService:
                 )
 
             try:
+                role = role_repo.get_by_name(TenantRoleType.TENANT_OWNER.value)
                 tenant = tenant_repo.create(
                     {
                         "uuid": generate_uuid(),
@@ -86,6 +89,7 @@ class TenantService:
                         "auth_provider": None,
                         "auth_provider_user_id": None,
                         "last_login": None,
+                        "role_id": role.id if role else None,
                     }
                 )
                 user_repo.add_user_to_tenant(user.id, tenant.id)

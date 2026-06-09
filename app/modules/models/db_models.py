@@ -39,6 +39,7 @@ class User(Base, TimestampMixin):
     is_system_user: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     last_login: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     is_owner: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    role_id: Mapped[int | None] = mapped_column(ForeignKey("roles.id"), nullable=True)
 
 
     tenants: Mapped[list[Tenant]] = relationship(
@@ -46,10 +47,7 @@ class User(Base, TimestampMixin):
         secondary="tenant_users",
         back_populates="users",
     )
-    roles: Mapped[list[UserRole]] = relationship(
-        "UserRole",
-        back_populates="user",
-    )
+    role: Mapped[Role | None] = relationship("Role")
 
 
 class Tenant(Base, TimestampMixin):
@@ -247,23 +245,12 @@ class Role(Base, TimestampMixin):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_system_role: Mapped[bool] = mapped_column(Boolean, nullable=False)
 
-    users: Mapped[list[UserRole]] = relationship("UserRole", back_populates="role")
+    users: Mapped[list[User]] = relationship("User", back_populates="role")
     permissions: Mapped[list["Permission"]] = relationship(
         "Permission",
         secondary="role_permissions",
         back_populates="roles",
     )
-
-
-class UserRole(Base):
-    __tablename__ = "user_roles"
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
-    role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"), nullable=False)
-
-    user: Mapped[User] = relationship("User", back_populates="roles")
-    role: Mapped[Role] = relationship("Role", back_populates="users")
 
 
 class Permission(Base, TimestampMixin):

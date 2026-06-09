@@ -1,7 +1,8 @@
-from flask import Flask,jsonify
+from flask import Flask, jsonify
 
 from app.api.routes import register_routes
 from app.config.settings import settings
+from app.api.middleware.auth_middleware import handle_auth
 
 
 
@@ -12,6 +13,11 @@ def create_app() -> Flask:
     app.config.from_object(settings)
 
     register_routes(app)
+
+    @app.before_request
+    def authenticate_request():
+        return handle_auth()
+
     @app.get("/routes")
     def get_routes():
         routes = []

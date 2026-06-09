@@ -15,5 +15,9 @@ class Settings(BaseModel):
     DB_PASSWORD: str = os.getenv("DB_PASSWORD", "saas_pass")
     DB_HOST: str = os.getenv("DB_HOST", "localhost")
     DB_PORT: int = int(os.getenv("DB_PORT", 3306))
-    
+    COGNITO_REGION: str = os.getenv("COGNITO_REGION", "")
+    COGNITO_USER_POOL_ID: str = os.getenv("COGNITO_USER_POOL_ID", "")
+    COGNITO_CLIENT_ID: str = os.getenv("COGNITO_CLIENT_ID", "")
+    LOCAL_TESTING: str = os.getenv("LOCAL_TESTING", "false")
+
 settings = Settings()

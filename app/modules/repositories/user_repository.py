@@ -18,6 +18,13 @@ class UserRepository:
             .options(joinedload(User.tenants))
             .where(User.id == user_id)
         ).scalar_one_or_none()
+    
+
+    def auth_user(self, user_id: int) -> User | None:
+        return self.session.execute(
+            select(User)         
+            .where(User.id == user_id)
+        ).scalar_one_or_none()
 
     def get_by_uuid(self, uuid: str) -> User | None:
         return self.session.execute(

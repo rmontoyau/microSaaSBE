@@ -63,6 +63,17 @@ class RoleService:
             return RoleResponse.model_validate(role)
         finally:
             session.close()
+    
+    def get_by_name(self, name: str) -> RoleResponse:
+        session: Session = SessionLocal()
+        try:
+            role_repo = RoleRepository(session)
+            role = role_repo.get_by_name(name)
+            if not role:
+                raise RoleNotFoundException(f"Rol '{name}' no encontrado")
+            return RoleResponse.model_validate(role)
+        finally:
+            session.close()
 
     def get_all(self, page: int, page_size: int) -> RolePaginatedResponse:
         session: Session = SessionLocal()

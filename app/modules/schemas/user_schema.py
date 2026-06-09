@@ -33,3 +33,10 @@ class UserPaginatedResponse(BaseModel):
     page_size: int
     total_pages: int
     total_rows: int
+
+class User(BaseModel):
+    user_id: int
+    tenant_id: int
+    role_id: int
+
+    model_config = ConfigDict(from_attributes=True)

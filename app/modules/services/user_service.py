@@ -17,6 +17,7 @@ from ..schemas.user_schema import (
     UserPaginatedResponse,
     UserResponse,
     UserUpdate,
+    User
 )
 from ...utils.utils import generate_activation_token, generate_uuid
 
@@ -196,3 +197,21 @@ class UserService:
             )
         finally:
             session.close()
+    
+    def auth_user(self, id:int) -> User:
+        session: Session = SessionLocal()
+        try:
+            user_repo = UserRepository(session)
+            user = user_repo.auth_user(id)
+            print(user)
+            auth =User.model_validate(
+                user_id=user.id,
+                tenant_id=user.tenants[0].id if user.tenants else None,
+                role_id=user.roles[0].id if user.roles else None
+            )
+            if not user:
+                raise UserNotFoundException(f"Usuario {id} no encontrado")
+            return auth
+        finally:
+            session.close()
+    
