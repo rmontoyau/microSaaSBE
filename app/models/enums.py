@@ -8,6 +8,7 @@ class UserStatus(str, PyEnum):
  
 class TenantStatus(str, PyEnum):
     ACTIVE = "active"
+    PENDING = "pending"
     INACTIVE = "inactive"
     SUSPENDED = "suspended"
  
@@ -49,6 +50,7 @@ class LimitPeriod(str, PyEnum):
     DAILY = "daily"
     WEEKLY = "weekly"
     MONTHLY = "monthly"
+    MINUTELY = "minutely"
     FOREVER = "forever"
 
 
@@ -59,11 +61,18 @@ class ResourceKey(str, PyEnum):
     """
     USERS = "users"
     API_REQUESTS_DAILY = "api_requests_daily"
+    REQUESTS_PER_MINUTE = "requests_per_minute"
     TRIAL_DAYS = "trial_days"    
     STORAGE_GB = "storage_gb"
     PROJECTS = "projects"
     DOMAINS = "domains"
     API_KEYS = "api_keys"
+    #
+    CHAT_BOTS = "chat_bots"
+    WHATSAPP_BOTS = "whatsapp_bots"
+    EMAILS_SENT_DAILY = "emails_sent_daily"
+    SMS_SENT_DAILY = "sms_sent_daily"
+
  
  
 class TenantRoleType(str, PyEnum):
@@ -77,9 +86,9 @@ class ApiKeyStatus(str, PyEnum):
     ACTIVE = "active"
     REVOKED = "revoked"
     EXPIRED = "expired"
- 
- 
-class PlanStatus(str, PyEnum):
-    ACTIVE = "active"
-    INACTIVE = "inactive"
-    DEPRECATED = "deprecated"
+
+
+class PlanTier(str, PyEnum):
+    BASIC = "basic"
+    PRO = "pro"
+    ENTERPRISE = "enterprise"

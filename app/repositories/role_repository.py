@@ -3,8 +3,6 @@ from sqlalchemy.dialects import mysql
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.api.v1 import role
-
 from ..models.db_models import Permission, Role
 from ..schemas.role_schema import RoleCreate, RoleResponse, RoleUpdate
 

@@ -110,6 +110,7 @@ class PlanService:
                 "price": data.price,
                 "currency": data.currency,
                 "billing_cycle": data.billing_cycle.value,
+                "tier": data.tier.value,
                 "status": PlanStatus.ACTIVE.value,
             }
             plan = plan_repo.create(plan_data)

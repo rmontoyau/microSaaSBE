@@ -17,10 +17,11 @@ from ..schemas.tenant_schema import (
     TenantResponse,
     TenantUpdate,
     TenantWithOwnerCreate,
+    TenantActivationRequest,
 )
 from ..schemas.user_schema import UserCreate, UserResponse
 from ..utils.utils import generate_activation_token, generate_uuid
-
+from ..models.enums import TenantStatus
 logger = logging.getLogger(__name__)
 
 
@@ -65,8 +66,11 @@ class TenantService:
                         "uuid": generate_uuid(),
                         "name": data.tenant.name,
                         "email": str(data.tenant.email),
-                        "status": 0,
-                        "is_individual": True,
+                        "status": TenantStatus.PENDING.value,
+                        "activation_token": generate_activation_token(
+                            str(data.tenant.email), data.tenant.name
+                        ),
+
                     }
                 )
                 user = user_repo.create(
@@ -74,7 +78,7 @@ class TenantService:
                         "uuid": generate_uuid(),
                         "name": data.user.name,
                         "email": str(data.user.email),
-                        "status": "pending",
+                        "status": TenantStatus.PENDING.value,
                         "is_system_user": False,
                         "activation_token": generate_activation_token(
                             str(data.user.email), data.user.name
@@ -132,7 +136,7 @@ class TenantService:
                         "uuid": generate_uuid(),
                         "name": data.name,
                         "email": str(data.email),
-                        "status": "pending",
+                        "status": TenantStatus.PENDING.value,
                         "is_system_user": False,
                         "activation_token": generate_activation_token(
                             str(data.email), data.name
@@ -244,5 +248,35 @@ class TenantService:
                 total_pages=total_pages,
                 total_rows=total_rows,
             )
+        finally:
+            session.close()
+
+    def activate(self, data: TenantActivationRequest) -> TenantResponse:
+        """
+        Activate a tenant and its owner user using the provided token.
+
+        Args:
+            data: Schema with tenant UUID and activation token.
+        Returns:
+            TenantResponse with the activated tenant.
+        """
+        session: Session = SessionLocal()
+        tenant_repo = TenantRepository(session)
+        try:
+            tenant = tenant_repo.get_by_uuid(data.tenant_uuid)
+            if not tenant:
+                raise TenantNotFoundException(f"Tenant '{data.tenant_uuid}' no encontrado")
+            if tenant.activation_token != data.token:
+                raise TenantNotFoundException("Token de activación inválido")
+            tenant.status = TenantStatus.ACTIVE.value
+            tenant.activation_token = None
+            tenant_repo.update(tenant, {"status": tenant.status, "activation_token": None})
+            session.commit()
+            return TenantResponse.model_validate(tenant)
+        except TenantNotFoundException:
+            raise
+        except Exception:
+            session.rollback()
+            raise
         finally:
             session.close()

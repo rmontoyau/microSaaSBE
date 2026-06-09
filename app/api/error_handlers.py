@@ -3,7 +3,13 @@ import logging
 from flask import Flask, jsonify
 from pydantic import ValidationError
 
-from ..exceptions.base_exceptions import HeaderNotFoundException, InvalidBodyException
+from ..exceptions.base_exceptions import (
+    BadRequestException,
+    ConflictException,
+    HeaderNotFoundException,
+    InvalidBodyException,
+    NotFoundException,
+)
 from ..exceptions.module_exceptions import ModuleAlreadyExistsException, ModuleNotFoundException
 from ..exceptions.plan_exceptions import (
     InvalidBillingCycleException,
@@ -108,6 +114,18 @@ def register_error_handlers(app: Flask) -> None:
     @app.errorhandler(InvalidBillingCycleException)
     def handle_invalid_billing_cycle(e: InvalidBillingCycleException):
         return jsonify({"error": "billing_cycle inválido", "code": "INVALID_BILLING_CYCLE", "status": 400}), 400
+
+    @app.errorhandler(NotFoundException)
+    def handle_not_found(e: NotFoundException):
+        return jsonify({"error": "Recurso no encontrado", "code": "NOT_FOUND", "status": 404}), 404
+
+    @app.errorhandler(ConflictException)
+    def handle_conflict(e: ConflictException):
+        return jsonify({"error": "Conflicto de recurso", "code": "CONFLICT", "status": 409}), 409
+
+    @app.errorhandler(BadRequestException)
+    def handle_bad_request(e: BadRequestException):
+        return jsonify({"error": "Petición inválida", "code": "BAD_REQUEST", "status": 400}), 400
 
     @app.errorhandler(RoleNotFoundException)
     def handle_role_not_found(e: RoleNotFoundException):

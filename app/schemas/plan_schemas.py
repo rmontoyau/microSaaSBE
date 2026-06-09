@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from ..models.enums import BillingCycle, LimitPeriod, ResourceKey
+from ..models.enums import BillingCycle, LimitPeriod, ResourceKey, PlanTier
 
 
 class PlanCreateRequest(BaseModel):
@@ -11,6 +11,7 @@ class PlanCreateRequest(BaseModel):
     price: float = Field(..., ge=0)
     currency: str = Field(..., max_length=10)
     billing_cycle: BillingCycle
+    tier: PlanTier
 
 
 class PlanUpdateRequest(BaseModel):
@@ -19,6 +20,7 @@ class PlanUpdateRequest(BaseModel):
     price: float | None = Field(None, ge=0)
     currency: str | None = Field(None, max_length=10)
     billing_cycle: BillingCycle | None = None
+    tier: PlanTier | None = None
 
 
 class PlanLimitItemSchema(BaseModel):
@@ -54,6 +56,7 @@ class PlanResponse(BaseModel):
     price: float
     currency: str
     billing_cycle: str
+    tier: str
     status: str
     limits: list[PlanLimitResponse]
     created_at: datetime

@@ -419,7 +419,7 @@ def test_assign_limits_invalid_limit_period_returns_400(client):
         "/api/v1/plans/limits",
         json={
             "plan_uuid": "test-uuid-1234",
-            "limits": [{"limit_key": "users", "limit_value": 100, "limit_period": "weekly"}],
+            "limits": [{"limit_key": "users", "limit_value": 100, "limit_period": "quarterly"}],
         },
     )
     assert response.status_code == 400

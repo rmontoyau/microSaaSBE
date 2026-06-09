@@ -3,7 +3,7 @@ import logging
 from flask import Blueprint, jsonify, request
 
 from ...exceptions.base_exceptions import InvalidBodyException
-from ...schemas.tenant_schema import TenantUpdate, TenantWithOwnerCreate
+from ...schemas.tenant_schema import TenantUpdate, TenantWithOwnerCreate,TenantActivationRequest
 from ...schemas.user_schema import UserCreate, UserUpdate
 from ...services.tenant_service import TenantService
 from ...services.user_service import UserService
@@ -41,6 +41,15 @@ def create_tenant():
         logger.exception(e, exc_info=True)
         raise
 
+@tenant_bp.route("/activate/<string:tenant_uuid>/<string:token>", methods=["PUT"])
+def activate_tenant(tenant_uuid: str, token: str):
+    try:
+        data = TenantActivationRequest(token=token, tenant_uuid=tenant_uuid)
+        result = tenant_service.activate(data)
+        return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
+    except Exception as e:
+        logger.exception(e, exc_info=True)
+        raise
 
 @tenant_bp.route("/", methods=["GET"])
 def list_tenants():
@@ -69,29 +78,27 @@ def search_tenants():
         raise
 
 
-@tenant_bp.route("/users", methods=["GET"])
-def list_tenant_users():
+@tenant_bp.route("/<string:tenant_uuid>/users", methods=["GET"])
+def list_tenant_users(tenant_uuid: str):
     try:
-        tenant_id = _get_tenant_id_from_header()
         page = int(request.args.get("page", 1))
         page_size = int(request.args.get("page_size", 20))
-        result = user_service.get_all(page, page_size, tenant_id=tenant_id)
+        result = user_service.get_all(page, page_size, tenant_uuid=tenant_uuid)
         return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
     except Exception as e:
         logger.exception(e, exc_info=True)
         raise
 
 
-@tenant_bp.route("/users/search", methods=["GET"])
-def search_tenant_users():
+@tenant_bp.route("/<string:tenant_uuid>/users/search", methods=["GET"])
+def search_tenant_users(tenant_uuid: str):
     try:
-        tenant_id = _get_tenant_id_from_header()
         q = request.args.get("q", "").strip()
         if not q:
             raise InvalidBodyException("Parámetro q es requerido")
         page = int(request.args.get("page", 1))
         page_size = int(request.args.get("page_size", 20))
-        result = user_service.search(q, page, page_size, tenant_id=tenant_id)
+        result = user_service.search(q, page, page_size, tenant_uuid=tenant_uuid)
         return jsonify({"data": result.model_dump(), "message": "success", "status": 200}), 200
     except Exception as e:
         logger.exception(e, exc_info=True)

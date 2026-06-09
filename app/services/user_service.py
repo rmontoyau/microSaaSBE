@@ -11,6 +11,7 @@ from ..exceptions.user_exceptions import (
 )
 from ..models.db import SessionLocal
 from ..repositories.user_repository import UserRepository
+from ..repositories.tenant_repository import TenantRepository
 from ..schemas.user_schema import (
     UserCreate,
     UserPaginatedResponse,
@@ -92,9 +93,11 @@ class UserService:
         finally:
             session.close()
 
-    def get_all(self, page: int, page_size: int, tenant_id: int | None = None ) -> UserPaginatedResponse:
+    def get_all(self, page: int, page_size: int, tenant_uuid: str | None = None ) -> UserPaginatedResponse:
         session: Session = SessionLocal()
         try:
+            tenant = TenantRepository(session).get_by_uuid(tenant_uuid) if tenant_uuid else None
+            tenant_id = tenant.id if tenant else None
             user_repo = UserRepository(session)
             users, total_rows = user_repo.get_all(page, page_size, tenant_id)
             total_pages = ceil(total_rows / page_size) if total_rows > 0 else 0
@@ -173,10 +176,12 @@ class UserService:
         search_text: str,
         page: int,
         page_size: int,
-        tenant_id: int | None = None,
+        tenant_uuid: str | None = None,
     ) -> UserPaginatedResponse:
         session: Session = SessionLocal()
         try:
+            tenant = TenantRepository(session).get_by_uuid(tenant_uuid) if tenant_uuid else None
+            tenant_id = tenant.id if tenant else None
             user_repo = UserRepository(session)
             users, total_rows = user_repo.get_by_filters(
                 search_text, page, page_size, tenant_id
