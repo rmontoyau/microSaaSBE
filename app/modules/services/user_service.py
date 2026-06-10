@@ -17,7 +17,7 @@ from ..schemas.user_schema import (
     UserPaginatedResponse,
     UserResponse,
     UserUpdate,
-    User
+    UserAuth
 )
 from ...utils.utils import generate_activation_token, generate_uuid
 
@@ -94,10 +94,10 @@ class UserService:
         finally:
             session.close()
 
-    def get_all(self, page: int, page_size: int, tenant_uuid: str | None = None ) -> UserPaginatedResponse:
+    def get_all(self, page: int, page_size: int, tenant_id: int | None = None ) -> UserPaginatedResponse:
         session: Session = SessionLocal()
         try:
-            tenant = TenantRepository(session).get_by_uuid(tenant_uuid) if tenant_uuid else None
+            tenant = TenantRepository(session).get_by_id(tenant_id) if tenant_id else None
             tenant_id = tenant.id if tenant else None
             user_repo = UserRepository(session)
             users, total_rows = user_repo.get_all(page, page_size, tenant_id)
@@ -177,12 +177,10 @@ class UserService:
         search_text: str,
         page: int,
         page_size: int,
-        tenant_uuid: str | None = None,
+        tenant_id: int | None = None,
     ) -> UserPaginatedResponse:
         session: Session = SessionLocal()
         try:
-            tenant = TenantRepository(session).get_by_uuid(tenant_uuid) if tenant_uuid else None
-            tenant_id = tenant.id if tenant else None
             user_repo = UserRepository(session)
             users, total_rows = user_repo.get_by_filters(
                 search_text, page, page_size, tenant_id
@@ -198,16 +196,16 @@ class UserService:
         finally:
             session.close()
     
-    def auth_user(self, id:int) -> User:
+    def auth_user(self, id:int) -> UserAuth:
         session: Session = SessionLocal()
         try:
             user_repo = UserRepository(session)
             user = user_repo.auth_user(id)
-            print(user)
-            auth =User.model_validate(
+            auth = UserAuth(
                 user_id=user.id,
                 tenant_id=user.tenants[0].id if user.tenants else None,
-                role_id=user.roles[0].id if user.roles else None
+                role_id=user.role_id,
+                permissions=[perm.name for perm in user.role.permissions]
             )
             if not user:
                 raise UserNotFoundException(f"Usuario {id} no encontrado")

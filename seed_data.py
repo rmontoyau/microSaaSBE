@@ -2,11 +2,11 @@ import logging
 
 from app.modules.exceptions.module_exceptions import ModuleAlreadyExistsException
 from app.modules.exceptions.plan_exceptions import PlanNameAlreadyExistsException
-from app.modules.exceptions.role_exceptions import RoleAlreadyExistsException
+from app.modules.exceptions.role_exceptions import RoleAlreadyExistsException, RoleNotFoundException
 from app.modules.models.enums import BillingCycle, LimitPeriod, PlanTier, ResourceKey
 from app.modules.schemas.module_schema import ModuleCreate
 from app.modules.schemas.plan_schemas import AssignPlanLimitsRequest, PlanCreateRequest, PlanLimitItemSchema
-from app.modules.schemas.role_schema import RoleCreate
+from app.modules.schemas.role_schema import AssignPermissionsRequest, RoleCreate
 from app.modules.services.module_service import ModuleService
 from app.modules.services.plan_service import PlanService
 from app.modules.services.role_service import RoleService
@@ -25,7 +25,8 @@ def seed_modules() -> None:
         ModuleCreate(display_name="System Tenant", description=None),
         ModuleCreate(display_name="System Roles", description=None),
         ModuleCreate(display_name="System Modules", description=None),
-        ModuleCreate(display_name="System Plan", description=None),
+        ModuleCreate(display_name="System Plans", description=None),
+        ModuleCreate(display_name="Tenant", description=None),
         ModuleCreate(display_name="Tenant Users", description=None),
         ModuleCreate(display_name="Tenant Config", description=None),
         ModuleCreate(display_name="Tenant Settings", description=None),
@@ -55,6 +56,71 @@ def seed_roles() -> None:
             logger.info("[roles] Created: %s", result.display_name)
         except RoleAlreadyExistsException:
             logger.info("[roles] Already exists, skipping: %s", data.display_name)
+
+
+_ALL = ("read", "create", "update", "delete")
+
+
+def _perms(module_name: str, *actions: str) -> list[str]:
+    return [f"{module_name}.{action}" for action in actions]
+
+
+_ROLE_PERMISSIONS: dict[str, list[str]] = {
+    "super_admin": [
+        perm
+        for mod in (
+            "system_user", "system_tenant", "system_roles", "system_modules",
+            "system_plans", "tenant", "tenant_users", "tenant_config",
+            "tenant_settings", "tenant_billing", "tenant_domains",
+        )
+        for perm in _perms(mod, *_ALL)
+    ],
+    "supervisor": [
+        *_perms("system_user", "read"),
+        *_perms("system_roles", "read", "update"),
+        *_perms("system_modules", "read", "update"),
+        *_perms("system_tenant", "read", "update"),
+    ],
+    "tenant_owner": [
+        *_perms("tenant", *_ALL),
+        *_perms("tenant_users", *_ALL),
+        *_perms("tenant_config", *_ALL),
+        *_perms("tenant_billing", *_ALL),
+        *_perms("tenant_domains", *_ALL),
+    ],
+    "tenant_admin": [
+        *_perms("tenant", "read", "update"),
+        *_perms("tenant_users", "read", "update"),
+        *_perms("tenant_config", "read", "update"),
+        *_perms("tenant_billing", "read"),
+        *_perms("tenant_domains", *_ALL),
+    ],
+    "tenant_user": [
+        *_perms("tenant", "read"),
+        *_perms("tenant_users", "read", "update"),
+        *_perms("tenant_config", "read"),
+        *_perms("tenant_billing", "read"),
+        *_perms("tenant_domains", "read"),
+    ],
+    "tenant_viewer": [
+        *_perms("tenant", "read"),
+        *_perms("tenant_users", "read"),
+        *_perms("tenant_config", "read"),
+        *_perms("tenant_billing", "read"),
+        *_perms("tenant_domains", "read"),
+    ],
+}
+
+
+def seed_permissions() -> None:
+    for role_name, permissions in _ROLE_PERMISSIONS.items():
+        try:
+            result = role_service.assign_permissions(
+                AssignPermissionsRequest(role=role_name, permissions=permissions)
+            )
+            logger.info("[permissions] Assigned %d permissions to: %s", len(result.permissions), role_name)
+        except RoleNotFoundException:
+            logger.warning("[permissions] Role not found, skipping: %s", role_name)
 
 
 # limit_key values not yet in ResourceKey enum (requests_per_minute, chat_bots, whatsapp_bots)
@@ -156,6 +222,8 @@ if __name__ == "__main__":
     seed_modules()
     logger.info("=== Seeding roles ===")
     seed_roles()
+    logger.info("=== Seeding permissions ===")
+    seed_permissions()
     logger.info("=== Seeding plans ===")
     seed_plans()
     logger.info("=== Seed completed ===")

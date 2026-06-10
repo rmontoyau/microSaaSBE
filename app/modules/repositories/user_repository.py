@@ -3,7 +3,9 @@ import logging
 from sqlalchemy import func, insert, or_, select
 from sqlalchemy.orm import Session, joinedload
 
-from ..models.db_models import User, tenant_users
+from app.modules.models import db
+
+from ..models.db_models import User, tenant_users, Role, Permission,role_permissions
 
 logger = logging.getLogger(__name__)
 
@@ -21,10 +23,17 @@ class UserRepository:
     
 
     def auth_user(self, user_id: int) -> User | None:
-        return self.session.execute(
-            select(User)         
-            .where(User.id == user_id)
-        ).scalar_one_or_none()
+        user = (
+           self.session.query(User)
+            .options(
+                joinedload(User.role).joinedload(Role.permissions),
+                joinedload(User.tenants),
+            )
+            .filter(User.id == user_id)
+            .first()
+        )
+        return user
+
 
     def get_by_uuid(self, uuid: str) -> User | None:
         return self.session.execute(

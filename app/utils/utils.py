@@ -1,6 +1,9 @@
 import hashlib
 import unicodedata
 import uuid
+from functools import wraps
+from flask import g
+
 
 
 def generate_uuid() -> str:
@@ -17,3 +20,14 @@ def to_snake_case(display_name: str) -> str:
     normalized = unicodedata.normalize("NFD", display_name)
     without_accents = "".join(c for c in normalized if unicodedata.category(c) != "Mn")
     return without_accents.lower().replace(" ", "_")
+
+def can(permission: str):
+    def decorator(f):
+        @wraps(f)
+        def decorated(*args, **kwargs):
+            user_permissions = {p for p in g.user.permissions}
+            if permission not in user_permissions:
+                raise Exception("Forbidden: insufficient permissions")
+            return f(*args, **kwargs)
+        return decorated
+    return decorator

@@ -41,6 +41,7 @@ class RoleService:
         try:
             if role_repo.get_by_name(name):
                 raise RoleAlreadyExistsException(f"Rol '{name}' ya existe")
+            
             role_save = RoleSave(**data.model_dump(), name=name)
             role = role_repo.create(role_save)
             session.commit()

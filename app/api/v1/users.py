@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, request
 from ...modules.exceptions.base_exceptions import InvalidBodyException
 from ...modules.schemas.user_schema import UserCreate, UserUpdate
 from ...modules.services.user_service import UserService
-
+from app.utils.utils import can
 logger = logging.getLogger(__name__)
 
 users_bp = Blueprint("users", __name__)
@@ -13,6 +13,7 @@ user_service = UserService()
 
 
 @users_bp.route("/", methods=["POST"])
+@can("system_users.create")
 def create_system_user():
     try:
         body = request.get_json(silent=True)
@@ -27,6 +28,7 @@ def create_system_user():
 
 
 @users_bp.route("/", methods=["GET"])
+@can("system_users.read")
 def list_system_users():
     try:
         page = int(request.args.get("page", 1))
@@ -39,6 +41,7 @@ def list_system_users():
 
 
 @users_bp.route("/search", methods=["GET"])
+@can("system_users.read")
 def search_system_users():
     try:
         q = request.args.get("q", "").strip()
@@ -54,6 +57,7 @@ def search_system_users():
 
 
 @users_bp.route("/<int:user_id>", methods=["GET"])
+@can("system_users.read")
 def get_system_user(user_id: int):
     try:
         result = user_service.get_by_id(user_id, tenant_id=None)
@@ -64,6 +68,7 @@ def get_system_user(user_id: int):
 
 
 @users_bp.route("/<int:user_id>", methods=["PATCH"])
+@can("system_users.update")
 def update_system_user(user_id: int):
     try:
         body = request.get_json(silent=True)

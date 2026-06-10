@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, request
 from ...modules.exceptions.base_exceptions import InvalidBodyException
 from ...modules.schemas.role_schema import AssignPermissionsRequest, RoleCreate, RoleUpdate
 from ...modules.services.role_service import RoleService
-
+from app.utils.utils import can
 logger = logging.getLogger(__name__)
 
 role_bp = Blueprint("roles", __name__)
@@ -13,6 +13,7 @@ role_service = RoleService()
 
 
 @role_bp.route("/", methods=["POST"])
+@can("system_roles.create")
 def create_role():
     try:
         body = request.get_json(silent=True)
@@ -27,6 +28,7 @@ def create_role():
 
 
 @role_bp.route("/", methods=["GET"])
+@can("system_roles.read")
 def list_roles():
     try:
         page = int(request.args.get("page", 1))
@@ -39,6 +41,7 @@ def list_roles():
 
 
 @role_bp.route("/<int:role_id>", methods=["GET"])
+@can("system_roles.read")
 def get_role(role_id: int):
     try:
         result = role_service.get_by_id(role_id)
@@ -49,6 +52,7 @@ def get_role(role_id: int):
 
 
 @role_bp.route("/<int:role_id>", methods=["PUT"])
+@can("system_roles.update")
 def update_role(role_id: int):
     try:
         body = request.get_json(silent=True)
@@ -63,6 +67,7 @@ def update_role(role_id: int):
 
 
 @role_bp.route("/<int:role_id>", methods=["DELETE"])
+@can("system_roles.delete")
 def delete_role(role_id: int):
     try:
         role_service.delete(role_id)
@@ -73,6 +78,7 @@ def delete_role(role_id: int):
 
 
 @role_bp.route("/permissions", methods=["POST"])
+@can("system_roles.update")
 def assign_permissions():
     try:
         body = request.get_json(silent=True)
@@ -86,6 +92,7 @@ def assign_permissions():
         raise
 
 @role_bp.route("/permissions", methods=["GET"])
+@can("system_roles.read")
 def get_role_permissions():
     try:
         q = request.args.get("q", "").strip()

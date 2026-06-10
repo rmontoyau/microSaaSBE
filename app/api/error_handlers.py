@@ -138,22 +138,6 @@ def register_error_handlers(app: Flask) -> None:
         logger.warning("Conflicto de rol: %s", str(e))
         return jsonify({"error": str(e), "code": "ROLE_ALREADY_EXISTS", "status": 409}), 409
 
-    @app.errorhandler(TokenExpiredException)
-    def handle_token_expired(e: TokenExpiredException):
-        return jsonify({"error": "Token expirado", "code": "TOKEN_EXPIRED", "status": 401}), 401
-
-    @app.errorhandler(TokenInvalidException)
-    def handle_token_invalid(e: TokenInvalidException):
-        return jsonify({"error": "Token inválido", "code": "TOKEN_INVALID", "status": 401}), 401
-
-    @app.errorhandler(MissingTokenException)
-    def handle_missing_token(e: MissingTokenException):
-        return jsonify({"error": "Token de autenticación requerido", "code": "MISSING_TOKEN", "status": 401}), 401
-
-    @app.errorhandler(UserNotActiveException)
-    def handle_user_not_active(e: UserNotActiveException):
-        return jsonify({"error": "Usuario inactivo o suspendido", "code": "USER_NOT_ACTIVE", "status": 403}), 403
-
     @app.errorhandler(ValidationError)
     def handle_validation_error(e: ValidationError):
         logger.warning("Error de validación: %s", str(e))

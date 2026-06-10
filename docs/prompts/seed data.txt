@@ -9,6 +9,7 @@ Modulos
 - System Modules
 - System Roles
 - System Plan
+- Tenant
 - Tenat Users
 - Tenant Config
 - Tenant Settings
@@ -18,11 +19,46 @@ Modulos
 
 Utilizando Role Services Genera los siguientes roles:
 - display name: Super Admin, description: super administrador del sistema
-. display name: SUPERVISOR, description: gestiona el sistema
+. display name: Supervisor, description: gestiona el sistema
 - display name: Tenant Owner, description: Usuario principal
 - display name: Tenant Admin, description: "Role utilizado para gestionar un tenant"
 - display name: Tenant User, description: usuario general del tenant
 - display name: Tenant Viewer, description: usuario general del tenant
+
+agrega los siguientes permisos a cada role
+    toma en cuenta que se te dara lista de permisos, de esta forma Module(nombre del modulo): [permissions(read, create, update, delete o *), si viene un * en los permisos es que agregues todos]
+- Super admin
+    -  Asigna todos los modulos y permisos existentes
+- Supervisor:
+    - System User:[read]
+    - System Roles:[read, update]
+    - System Modules: [read, update]
+    - System Tenant [read, update]
+- Tenant Owner  
+    - Tenant:[*]
+    - Tenant Users:[*]
+    - Tenant Config:[*]
+    - Tenant Billing:[*]
+    - Tenant Domains[*]
+- Tenant Admin:
+    - Tenant:[read, update]
+    - Tenant Users:[read, update]
+    - Tenant Config:[read,update]
+    - Tenant Billing:[read]
+    - Tenant Domains[*]
+- Tenant User:
+    - Tenant:[read]
+    - Tenant Users:[read, update]
+    - Tenant Config:[read]
+    - Tenant Billing:[read]
+    - Tenant Domains[read]
+- Tenant Viewer[]
+    - Tenant:[read]
+    - Tenant Users:[read]
+    - Tenant Config:[read]
+    - Tenant Billing:[read]
+    - Tenant Domains[read]
+
 
 Utilizando Plan service generame los siguientes planes
     Trial:

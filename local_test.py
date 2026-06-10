@@ -25,10 +25,10 @@ def create_tenant_with_owner():
 def auth_user(user_id: int):
     user = user_service.auth_user(user_id)
     if user:
-        print(f"Authenticated user: {user.name} with roles {[role.name for role in user.roles]} and tenants {[tenant.name for tenant in user.tenants]}")
+        print(f"Authenticated user: {user} ")
     else:
         print("User not found or authentication failed.")
 if __name__ == "__main__":
-    #create_tenant_with_owner()
+    create_tenant_with_owner()
     auth_user(1)
 

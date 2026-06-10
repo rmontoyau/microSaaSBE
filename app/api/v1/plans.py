@@ -9,7 +9,7 @@ from ...modules.schemas.plan_schemas import (
     PlanUpdateRequest,
 )
 from ...modules.services.plan_service import PlanService
-
+from app.utils.utils import can
 logger = logging.getLogger(__name__)
 
 plans_bp = Blueprint("plans", __name__)
@@ -35,6 +35,7 @@ def search_plans():
 
 
 @plans_bp.route("/", methods=["GET"])
+@can("system_plans.read")
 def list_plans():
     try:
         include_all = request.args.get("include_all", "false").lower() == "true"
