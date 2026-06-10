@@ -1,38 +1,26 @@
 Utilizando las reglas de claude.md
-utiliza las tablas plan y plan limits de db_models
-utiliza los siguientes enums para los planes: LimitPeriod -> planLimit.period, ResourceKey -> planLimit.limit_key, Billing cicle -> plan.billing_cicle, PlanStatus para plan.status
-Creame el prompt para indicarle a claude code que realice las siguientes tareas
---
- Crea los métodos complestos desde el API los schemas, los procesos de base de datos y más
-Crea un archivo en api/v1/ llamado plans
 
-  alli crearás los métodos para crear, editar y consultar planes; crea un enpoint llamado search, el cual recibe un texto e internamente este buscará si existe uno o muchos planes que coincidan con la busqueda(internamente en base de datos se consultara por plan name y plan description)
-  
-  
-  Los plan limits no cuentan con enpoint, estos e manejaran con el endpoint /plan/limits
+Se esta cambiando el modelo, se pasará de planes a servicios. Dejando por fuera los limites de los planes.
+Cada tenant por defecto contara con los siguientes servicios.
+Por cada dominio.
+- Agente IA para agendar citas: se sincronisará con un calendario del cliente. google calendar o outlook, en ambos casos el agente podrá o no agendar citas, indicar disponibilidad. los usuarios podran indicar horarios de trabajo, y el agente lo deberá respetar.
+- FAQ: los usuarios podran agregar documentos tipo pdf, doc, html o texto plano, el cual se almacenará en base de datos y en una base de datos vectorial.
+- chat bot: responderá a la información y agendará citas.
+- reporte diario semanal y mensual, de los chats 
+- interfaz web.
+A su vez cada dominio se le podrá adicionar los siguientes servicios por un precio adicional.
+- chat bot WhatsApp: hace uso del chatbot, pero mediante Whatsapp
+- productos / servicios ofrecidos por el cliente: es un catálogo que el chatbot puede consultar, El cliente sube una lista de productos y el bot los referencia en conversaciones
 
-  Crea los métodos complestos desde el API los schemas, los procesos de base de datos y más
-  crea un archivo en api/v1/ llamado plan
-  Crea los métodos CRUD para los plan,  crea tambien un metodo para asignar limites a los planes. el enpoint recibiria una lista de permissions como el siguiente:
-  {
-    "plan_uuid":"uuid",
-    "limits":[
-        {
-        "limit_key": ResourceKey
-        "limit_value": int value
-        "limit_period":LimitPeriod
-        },
-        {
-        "limit_key": ResourceKey
-        "limit_value": int value
-        "limit_period":LimitPeriod
-        "delete"
-        }
+- Los usuarios pueden subir la información que necesiten
+- El chatbot  tiene un limite de 1000 conversaciones al mes, las cuales no se pueden trasladar al siguiente. este limite se divide entre la interfaz web y WhatsApp
+- Se pueden comprar conversaciones adicionales, estas si se pueden trasladar pero unicamente al siguiente mes.
+- Definase conversación a la comunicacion continua entre el bot y un medio(web o whatsapp), luego de x minutos sin respuesta el cliente, se considera que la conversación se acabo y si hay contacto del cliente este contará como una conversación nueva.
 
-    ]
+Para esta etapa del proyecto solo se manejará un dominio por tenant, pero debe quedar previsto que en un futuro se pueden agregar más dominos
+se mantiene unicamente un plan llamado básico, que contará con las limitaciones indicadas anteriormente.
 
-  }
-Lo limites limit key solo puede ser un valor dentro del enum ResourceKey, limit period solo valores dentro del enum LimitPeriod
-Se aplicará softdelete para los planes, si se solicita delete se cambiará el status a PlanStatus.inactive.
-Si un plan esta inactive no se puede modificar, ni los limites asociados.
-Hazme las preguntas necesarioas para aclarar cualquier duda  
+La elección de servicios se será la misma mes a mes como una subscripción, si el usuario eligio en un inicio utilizar unicamente la interfaz web y el faq y la agenda. al mes siguiente se le cobrarán estos mismos servicios. Pero si el cliente eligio ademas de lo casico agregar whatsapp y manejo de servicios y productos, al mes siguiente se le cobrán lo mismo. Tomar en consideración que que si se compro un servicio adicional como 500 conversaciones, esta se cobrarán de forma inmediata y no forman parte de la subscripcion.
+
+Se le debe informar al cliente cuando se llegue a cierto porcentaje de las conversiones
+El precio tanto de los addons como del plan, se gestionan en base de datos, por esa misma razon el plan el precio se replica en cada subscripción, por si este varia, se sobre que precio al que se afilio a demás de esta forma se tienen un registro de pagos
