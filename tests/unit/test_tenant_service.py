@@ -53,6 +53,8 @@ def _patch_service(mocker):
     mocker.patch("app.modules.services.tenant_service.TenantRepository", return_value=mock_tenant_repo)
     mock_user_repo = mocker.MagicMock()
     mocker.patch("app.modules.services.tenant_service.UserRepository", return_value=mock_user_repo)
+    mock_role_repo = mocker.MagicMock()
+    mocker.patch("app.modules.services.tenant_service.RoleRepository", return_value=mock_role_repo)
     return mock_session, mock_tenant_repo, mock_user_repo
 
 

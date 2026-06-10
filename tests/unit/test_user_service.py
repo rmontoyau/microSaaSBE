@@ -104,14 +104,14 @@ def test_get_all_users_with_tenant(mocker):
     users = [_mock_user(mocker, tenant_ids=[5])]
     tenant = mocker.MagicMock()
     tenant.id = 5
-    mock_tenant_repo.get_by_uuid.return_value = tenant
+    mock_tenant_repo.get_by_id.return_value = tenant
     mock_user_repo.get_all.return_value = (users, 1)
 
-    result = UserService().get_all(page=1, page_size=20, tenant_uuid="tenant-uuid")
+    result = UserService().get_all(page=1, page_size=20, tenant_id=5)
 
     assert isinstance(result, UserPaginatedResponse)
     assert result.total_rows == 1
-    mock_tenant_repo.get_by_uuid.assert_called_once_with("tenant-uuid")
+    mock_tenant_repo.get_by_id.assert_called_once_with(5)
     mock_user_repo.get_all.assert_called_once_with(1, 20, 5)
 
 
@@ -128,12 +128,12 @@ def test_search_users_with_tenant(mocker):
     users = [_mock_user(mocker, tenant_ids=[5])]
     tenant = mocker.MagicMock()
     tenant.id = 5
-    mock_tenant_repo.get_by_uuid.return_value = tenant
+    mock_tenant_repo.get_by_id.return_value = tenant
     mock_user_repo.get_by_filters.return_value = (users, 1)
 
-    result = UserService().search("test", page=1, page_size=20, tenant_uuid="tenant-uuid")
+    result = UserService().search("test", page=1, page_size=20, tenant_id=5)
 
     assert isinstance(result, UserPaginatedResponse)
     assert result.total_rows == 1
-    mock_tenant_repo.get_by_uuid.assert_called_once_with("tenant-uuid")
+    mock_tenant_repo.get_by_id.assert_not_called()
     mock_user_repo.get_by_filters.assert_called_once_with("test", 1, 20, 5)

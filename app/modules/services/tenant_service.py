@@ -22,7 +22,7 @@ from ..schemas.tenant_schema import (
 from ..repositories.role_repository import RoleRepository
 from ..schemas.user_schema import UserCreate, UserResponse
 from ...utils.utils import generate_activation_token, generate_uuid
-from ..models.enums import TenantStatus, TenantRoleType
+from ..models.enums import TenantRoleType, TenantStatus, UserStatus
 logger = logging.getLogger(__name__)
 
 
@@ -63,13 +63,13 @@ class TenantService:
                 )
 
             try:
-                role = role_repo.get_by_name(TenantRoleType.TENANT_OWNER.value)
+                role = role_repo.get_by_name(TenantRoleType.OWNER.value)
                 tenant = tenant_repo.create(
                     {
                         "uuid": generate_uuid(),
                         "name": data.tenant.name,
                         "email": str(data.tenant.email),
-                        "status": TenantStatus.PENDING.value,
+                        "status": TenantStatus.INACTIVE.value,
                         "activation_token": generate_activation_token(
                             str(data.tenant.email), data.tenant.name
                         ),
@@ -81,7 +81,7 @@ class TenantService:
                         "uuid": generate_uuid(),
                         "name": data.user.name,
                         "email": str(data.user.email),
-                        "status": TenantStatus.PENDING.value,
+                        "status": UserStatus.PENDING.value,
                         "is_system_user": False,
                         "activation_token": generate_activation_token(
                             str(data.user.email), data.user.name
@@ -140,7 +140,7 @@ class TenantService:
                         "uuid": generate_uuid(),
                         "name": data.name,
                         "email": str(data.email),
-                        "status": TenantStatus.PENDING.value,
+                        "status": UserStatus.PENDING.value,
                         "is_system_user": False,
                         "activation_token": generate_activation_token(
                             str(data.email), data.name
