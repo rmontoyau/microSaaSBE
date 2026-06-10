@@ -300,3 +300,51 @@ def test_post_assign_permissions_empty_list(client, mocker):
     )
 
     assert response.status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# Forbidden — @can checks
+# ---------------------------------------------------------------------------
+
+def test_post_create_role_forbidden(forbidden_client):
+    response = forbidden_client.post(
+        "/api/v1/roles/",
+        json={"display_name": "admin", "description": None},
+    )
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"
+
+
+def test_get_list_roles_forbidden(forbidden_client):
+    response = forbidden_client.get("/api/v1/roles/")
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"
+
+
+def test_put_update_role_forbidden(forbidden_client):
+    response = forbidden_client.put(
+        "/api/v1/roles/1",
+        json={"display_name": "editor", "description": None},
+    )
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"
+
+
+def test_delete_role_forbidden(forbidden_client):
+    response = forbidden_client.delete("/api/v1/roles/1")
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"
+
+
+def test_post_assign_permissions_forbidden(forbidden_client):
+    response = forbidden_client.post(
+        "/api/v1/roles/permissions",
+        json={"role": "admin", "permissions": ["users.read"]},
+    )
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"

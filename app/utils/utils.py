@@ -4,6 +4,8 @@ import uuid
 from functools import wraps
 from flask import g
 
+from app.modules.exceptions.user_exceptions import ForbiddenResourceException
+
 
 
 def generate_uuid() -> str:
@@ -27,7 +29,7 @@ def can(permission: str):
         def decorated(*args, **kwargs):
             user_permissions = {p for p in g.user.permissions}
             if permission not in user_permissions:
-                raise Exception("Forbidden: insufficient permissions")
+                raise ForbiddenResourceException("Permisos insuficientes")
             return f(*args, **kwargs)
         return decorated
     return decorator

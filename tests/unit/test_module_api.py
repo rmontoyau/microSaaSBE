@@ -275,3 +275,41 @@ def test_delete_module_not_found(client, mocker):
 
     assert response.status_code == 404
     assert response.get_json()["code"] == "MODULE_NOT_FOUND"
+
+
+# ---------------------------------------------------------------------------
+# Forbidden — @can checks
+# ---------------------------------------------------------------------------
+
+def test_post_create_module_forbidden(forbidden_client):
+    response = forbidden_client.post(
+        "/api/v1/modules/",
+        json={"display_name": "X", "description": None},
+    )
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"
+
+
+def test_get_list_modules_forbidden(forbidden_client):
+    response = forbidden_client.get("/api/v1/modules/")
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"
+
+
+def test_put_update_module_forbidden(forbidden_client):
+    response = forbidden_client.put(
+        "/api/v1/modules/1",
+        json={"display_name": "X", "description": None},
+    )
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"
+
+
+def test_delete_module_forbidden(forbidden_client):
+    response = forbidden_client.delete("/api/v1/modules/1")
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"

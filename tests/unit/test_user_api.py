@@ -100,3 +100,41 @@ def test_search_system_users_success(client, mocker):
     body = response.get_json()
     assert body["message"] == "success"
     assert "data" in body
+
+
+# ---------------------------------------------------------------------------
+# Forbidden — @can checks
+# ---------------------------------------------------------------------------
+
+def test_post_create_system_user_forbidden(forbidden_client):
+    response = forbidden_client.post(
+        "/api/v1/users/",
+        json={"name": "Test", "email": "test@test.com"},
+    )
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"
+
+
+def test_get_list_system_users_forbidden(forbidden_client):
+    response = forbidden_client.get("/api/v1/users/")
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"
+
+
+def test_get_system_user_by_id_forbidden(forbidden_client):
+    response = forbidden_client.get("/api/v1/users/1")
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"
+
+
+def test_patch_system_user_forbidden(forbidden_client):
+    response = forbidden_client.patch(
+        "/api/v1/users/1",
+        json={"name": "Nuevo Nombre"},
+    )
+
+    assert response.status_code == 403
+    assert response.get_json()["code"] == "FORBIDDEN_RESOURCE"
