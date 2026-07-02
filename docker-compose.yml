@@ -5,20 +5,15 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - ./app:/app/app           # hot reload en desarrollo
-      - ./migrations:/app/migrations
-      - ./jobs:/app/jobs
+      - ./:/app
     env_file:
       - .env
     depends_on:
       db:
         condition: service_healthy
-      redis:
-        condition: service_healthy
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0
-             --port 5000 --reload"
+             python app.py"
 
   db:
     image: mysql:8.0
